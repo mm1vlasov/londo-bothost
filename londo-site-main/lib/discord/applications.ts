@@ -57,8 +57,7 @@ function safeChannelFragment(value: string, discordUserId: string): string {
     .replace(/^-+|-+$/g, "")
     .toLowerCase()
     .slice(0, 40);
-  const suffix = discordUserId.slice(-4);
-  return `${cleaned || "member"}-${suffix}`;
+  return cleaned || `member-${discordUserId.slice(-4)}`;
 }
 
 function channelOverwrites(discordUserId: string, staffRoleIds: string[]) {
@@ -95,7 +94,7 @@ export async function createApplicationChannels(input: {
   const fragment = safeChannelFragment(input.username, input.discordUserId);
   const textChannel = await createChannel(
     config,
-    `application-${fragment}`,
+    `заявка-${fragment}`,
     0,
     input.discordUserId,
   );
@@ -103,7 +102,7 @@ export async function createApplicationChannels(input: {
   try {
     const voiceChannel = await createChannel(
       config,
-      `call-${fragment}`,
+      `Обзвон · ${fragment}`,
       2,
       input.discordUserId,
     );

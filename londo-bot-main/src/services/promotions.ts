@@ -2,7 +2,7 @@ import { assertNotLeaderboard, isLeaderboardMessage } from "./leaderboardMessage
 import { applicationSiteUrl } from "./applicationPanel.js";
 import { discordErrorCode, findPanelMessage, panelNonce } from "./messageHistory.js";
 import { mainRankCleanup, MAIN_RANK_ROLE_IDS } from "./main-ranks.js";
-import { assertPromotionRoleAllowed, filterPromotionRoles } from "./role-allowlist.js";
+import { isPromotionRoleAllowed, assertPromotionRoleAllowed, filterPromotionRoles } from "./role-allowlist.js";
 import {mkdir,readFile,rename,writeFile} from "node:fs/promises";
 import {dirname,resolve} from "node:path";
 import {ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType,ContainerBuilder,ComponentType,EmbedBuilder,escapeMarkdown,MessageFlags,ModalBuilder,PermissionFlagsBits,TextDisplayBuilder,TextInputBuilder,TextInputStyle,type Guild,type Interaction,type Message,type Role} from "discord.js";
@@ -41,7 +41,7 @@ export async function applyRolePlan(plan:RolePlan,ops:RoleOperations,cleanupRole
   return "RETRY";
  }
 }
-export function availableRanks(ranks:PromotionRank[],family:Family){return family==="MEMPHIS"?ranks.filter(r=>r.family===family&&r.isActive&&!r.deletedAt).sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id)):[];}
+export function availableRanks(ranks:PromotionRank[],family:Family){return family==="MEMPHIS"?ranks.filter(r=>r.family===family&&r.isActive&&!r.deletedAt&&isPromotionRoleAllowed(family,r.discordRoleId)).sort((a,b)=>a.sortOrder-b.sortOrder||a.id.localeCompare(b.id)):[];}
 export function protectedPromotionRoles(roles:FamilyRoleIds,config:Pick<ApplicationConfig,"staffRoleIds">){return new Set([roles.fam,roles.memphis,...config.staffRoleIds.MEMPHIS,...FAMILY_RANKS.filter(r=>!MAIN_RANK_ROLE_IDS.includes(r.roleId)).map(r=>r.roleId)]);}
 export function safePromotionRole(role:Pick<Role,"id"|"managed"|"editable"|"tags">,guildId:string,protectedIds:Set<string>){return safeShopRole(role,guildId,"PROMOTION")&&!protectedIds.has(role.id);}
 export function previewChunks(rank:PromotionRank){const text=[`**${escapeMarkdown(rank.name)}**`,escapeMarkdown(rank.description??""),"Критерии:",...rank.criteria.slice().sort((a,b)=>a.sortOrder-b.sortOrder).map(c=>`• ${escapeMarkdown(c.text)}${c.isRequired?" (обязательно)":""}`)].join("\n");const chunks:string[]=[];for(let i=0;i<text.length;i+=1800)chunks.push(text.slice(i,i+1800));return chunks;}

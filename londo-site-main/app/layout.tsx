@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
+import { ScrollTop } from "@/components/scroll-top";
 import { SiteTheme } from "@/components/site-theme";
 import { GuestLanding } from "@/components/guest-landing";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -22,6 +23,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ru" className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <SiteTheme guest={!user}>{user || publicPage ? children : <GuestLanding />}</SiteTheme>
+        <ScrollTop />
       </body>
     </html>
   );
