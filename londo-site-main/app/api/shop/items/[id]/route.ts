@@ -1,0 +1,8 @@
+import { discordOptions, refreshShop } from "@/lib/shop/bot";
+import { NextResponse, type NextRequest } from "next/server";
+import { prisma } from "@/lib/db/prisma";
+import { getShopManager } from "@/lib/shop/access";
+import { parseItemInput, ShopInputError } from "@/lib/shop/validation";
+export const dynamic = "force-dynamic";
+type Context = { params: Promise<{ id: string }> };
+export async function PATCH(request: NextRequest, { params }: Context) { const user = await getShopManager(); if (!user) return NextResponse.json({ error: "Forbidden." }, { status: 403 }); try { const input = parseItemInput(await request.json()); if (input.isActive && input.type === "DISCORD_ROLE" && !(await discordOptions()).roles.some(role => role.id === input.discordRoleId)) throw new ShopInputError("Роль недоступна для выдачи."); const before = await prisma.shopItem.findFirstOrThrow({ where: { id: (await params).id, family: "MEMPHIS" } }); if (input.family !== before.family) throw new ShopInputError("Семью существующего товара менять нельзя."); const item = await prisma.shopItem.update({ where: { id: (await params).id, family: "MEMPHIS", deletedAt: null }, data: input }); await prisma.auditLog.create({ data: { actorId: user.id, action: before.isActive === item.isActive ? "SHOP_ITEM_UPDATED" : item.isActive ? "SHOP_ITEM_ENABLED" : "SHOP_ITEM_DISABLED", targetType: "ShopItem", targetId: item.id, metadata: { family: item.family } } }); return NextResponse.json({ item, warning: await refreshShop("MEMPHIS") }); } catch (error) { return NextResponse.json({ error: error instanceof ShopInputError ? error.message : "Не удалось обновить товар." }, { status: 400 }); } }

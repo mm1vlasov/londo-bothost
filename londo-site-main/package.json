@@ -1,0 +1,41 @@
+{
+  "name": "londo-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prebuild": "prisma generate",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test:faction-roles-db": "tsx scripts/faction-roles-integration.ts",
+    "test": "tsx --conditions=react-server --import ./test-environment.ts --test lib/http/*.test.ts lib/giveaways/*.test.ts lib/shop/*.test.ts lib/afk/*.test.ts lib/roulette/*.test.ts lib/economy/*.test.ts lib/promotions/*.test.ts lib/faction-roles/*.test.ts lib/notifications/*.test.ts lib/profile-customization/*.test.ts lib/rank-appearance/*.test.ts lib/access/*.test.ts lib/roster/*.test.ts lib/applications/*.test.ts lib/discord-checks/*.test.ts lib/permissions/*.test.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@tailwindcss/postcss": "^4",
+    "next": "16.4.6",
+    "prisma": "^6.19.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "server-only": "0.0.1",
+    "@fontsource-variable/inter": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tsx": "^4.23.13"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.5"
+    }
+  }
+}

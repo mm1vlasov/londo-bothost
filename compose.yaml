@@ -1,0 +1,67 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: famq
+      POSTGRES_DB: famq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-famq_local}
+    volumes:
+      - family-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U famq -d famq"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  site:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - path: ${FAMQ_SITE_ENV_FILE:-.env}
+        required: false
+    environment:
+      DATABASE_URL: postgresql://famq:${POSTGRES_PASSWORD:-famq_local}@database:5432/famq
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - bot-data:/usr/src/app/londo-bot-main/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/', {signal: AbortSignal.timeout(4000)}).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 6
+  recruit:
+    profiles: ["recruit"]
+    build: .
+    working_dir: /usr/src/app/londo-bot-main
+    command: ["node", "--import", "tsx", "src/recruit.ts"]
+    environment:
+      DISCORD_MAIN_APPLICATION_ID: ${DISCORD_MAIN_APPLICATION_ID:-}
+      DISCORD_RECRUIT_APPLICATION_ID: ${DISCORD_RECRUIT_APPLICATION_ID:-}
+      DISCORD_RECRUIT_BOT_TOKEN: ${DISCORD_RECRUIT_BOT_TOKEN:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
+  restore:
+    image: python:3.12-slim
+    profiles: ["restore"]
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://famq:${POSTGRES_PASSWORD:-famq_local}@database:5432/famq
+    volumes:
+      - ./scripts/restore_bothost.py:/restore.py:ro
+      - ./scripts/restore-entrypoint.sh:/restore-entrypoint.sh:ro
+      - type: bind
+        source: ${FAMQ_BACKUP_PATH:-./backup.sql}
+        target: /backup.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint: ["sh", "/restore-entrypoint.sh"]
+volumes:
+  family-data:
+  bot-data:

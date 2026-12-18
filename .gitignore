@@ -1,0 +1,37 @@
+# Local dependencies and generated output
+**/node_modules/
+**/.next/
+**/dist/
+**/out/
+**/coverage/
+**/*.tsbuildinfo
+
+# Local configuration and secrets
+**/.env*
+**/.testingenv
+!/.env.example
+!**/.env.example
+
+# Logs and private keys
+**/*.log
+**/*.pem
+**/*.key
+
+# Local editor/agent instructions
+/.github/skills/
+
+# Local database exports
+/backup.sql
+/bothost*.sql
+/bothost*.txt
+
+# Python importer bytecode
+**/__pycache__/
+**/data/discord-events-*.sqlite*
+
+# PostgreSQL custom-format backups made during the pilot
+**/*.dump
+**/*.backup
+
+/londo-database.sql
+/audit/

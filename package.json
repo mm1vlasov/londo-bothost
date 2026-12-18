@@ -1,0 +1,43 @@
+{
+  "name": "londo-dev",
+  "private": true,
+  "workspaces": [
+    "londo-bot-main",
+    "londo-site-main"
+  ],
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "discord.js": "^14.27.0",
+    "dotenv": "^16.6.1",
+    "next": "16.4.6",
+    "prisma": "^6.19.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.13",
+    "typescript": "^5"
+  },
+  "scripts": {
+    "dev": "node main.mjs --dev",
+    "start": "node main.mjs",
+    "build": "npm run build --workspace=londo-site-main",
+    "build:site": "npm run build --workspace=londo-site-main",
+    "db:seed": "node londo-site-main/scripts/seed-defaults.mjs",
+    "dev:site": "node main.mjs --dev --site-only",
+    "start:site": "node main.mjs --site-only",
+    "db:deploy": "prisma migrate deploy --schema=londo-site-main/prisma/schema.prisma",
+    "test": "npm test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.5"
+    }
+  }
+}

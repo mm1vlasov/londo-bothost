@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {notificationDestination,notificationContent,type NotificationSettings} from "./policy";
+const settings:NotificationSettings[]=[{family:"MEMPHIS",channelId:"mem-channel",applicationPingRoleId:"mem-join",promotionPingRoleId:"mem-promotion",vacationPingRoleId:"mem-vacation",vacationMaxHours:168}];
+for(const [kind,suffix] of [["APPLICATION","join"],["PROMOTION","promotion"],["VACATION","vacation"]] as const)test(`Memphis ${kind}: event type selects the configured ping`,()=>{assert.deepEqual(notificationDestination(settings,"MEMPHIS",kind),{channelId:"mem-channel",roleId:"mem-"+suffix});const text=notificationContent("MEMPHIS",kind,"app-id","user-id");assert.ok(text.title.includes("MEMPHIS"));assert.ok(text.path.includes("memphis"));});
+test("missing Memphis channel does not fall back; ping is optional",()=>{assert.equal(notificationDestination([],"MEMPHIS","PROMOTION"),null);assert.equal(notificationDestination([{...settings[0],channelId:null}],"MEMPHIS","VACATION"),null);assert.deepEqual(notificationDestination([{...settings[0],promotionPingRoleId:null}],"MEMPHIS","PROMOTION"),{channelId:"mem-channel",roleId:null});});

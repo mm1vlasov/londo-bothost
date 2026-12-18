@@ -1,0 +1,23 @@
+# First stage of the LONDO guild pilot. The site checks membership via the participant's OAuth grant.
+name: famq-beta
+services:
+  database:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.beta}
+  site:
+    command: ["node", "main.mjs", "--site-only"]
+    env_file: !override
+      - path: .env.beta
+        required: true
+    environment:
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?Set the beta site origin in .env.beta}
+      PUBLIC_SITE_URL: ${NEXT_PUBLIC_APP_URL:?Set the beta site origin in .env.beta}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Set the beta OAuth client ID}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?Set the beta OAuth client secret}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?Set the LONDO guild ID}
+      DISCORD_OAUTH_ENCRYPTION_KEY: ${DISCORD_OAUTH_ENCRYPTION_KEY:?Set the beta OAuth encryption key}
+      FAMQ_APPLICATION_MEMBERSHIP: oauth
+      DISCORD_BOT_TOKEN: ""
+      LONDO_BOT_INTERNAL_URL: http://127.0.0.1:3101
+    ports: !override
+      - "127.0.0.1:${FAMQ_BETA_PORT:-3001}:3000"
