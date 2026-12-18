@@ -1,5 +1,4 @@
 "use client";
-import { useRequestLock } from "@/components/use-request-lock";
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -12,19 +11,19 @@ export function ApplicationEditor({ applicationId, family, answers }: { applicat
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const router = useRouter();
-  const [pending, beginRequest, endRequest] = useRequestLock();
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    if (!beginRequest("save")) return;
+    setPending(true);
     setMessage("");
     try {
       const result = await editApplicationAction(applicationId, family, Object.fromEntries(new FormData(event.currentTarget)));
       setMessage(result.message);
       if (result.ok) { dialog.current?.close(); router.refresh(); }
     } catch { setMessage("Не удалось сохранить изменения. Проверьте соединение и повторите попытку."); }
-    finally { endRequest(); }
+    finally { setPending(false); }
   }
   return <div className="mt-4">
     <button type="button" className="londo-button-ghost px-4 py-2.5" onClick={() => { form.current?.reset(); setMessage(""); dialog.current?.showModal(); }}>Редактировать заявку</button>

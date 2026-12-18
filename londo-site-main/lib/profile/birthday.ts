@@ -6,16 +6,9 @@ export function safeBirthdayReturnPath(value: string | null | undefined): string
   return path;
 }
 
-let calendar: Intl.DateTimeFormat | undefined;
-let calendarZone: string | undefined;
-
 function birthdayTodayParts(now = new Date()) {
   const timeZone = process.env.BIRTHDAY_TIME_ZONE?.trim() || "Asia/Yekaterinburg";
-  if (!calendar || calendarZone !== timeZone) {
-    calendar = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
-    calendarZone = timeZone;
-  }
-  const parts = calendar.formatToParts(now);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
   return Object.fromEntries(parts.map((part) => [part.type, Number(part.value)])) as { year: number; month: number; day: number };
 }
 

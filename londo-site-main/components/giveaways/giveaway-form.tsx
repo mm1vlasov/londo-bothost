@@ -1,5 +1,4 @@
 "use client";
-import { useRequestLock } from "@/components/use-request-lock";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -14,7 +13,7 @@ function localDate(value?: string): string {
 }
 
 export function GiveawayForm({ initial }: { initial?: Initial }) {
-  const router = useRouter(); const formRef = useRef<HTMLFormElement>(null); const [step, setStep] = useState(0); const [error, setError] = useState<string | null>(null); const [pending, beginRequest, endRequest] = useRequestLock(); const [mentionMode, setMentionMode] = useState(initial?.mentionRoleId === "FAM" ? "FAM" : initial?.mentionRoleId ? "CUSTOM_ROLE" : "NONE"); const [options, setOptions] = useState<{ channels: Array<{ id: string; name: string }>; roles: Array<{ id: string; name: string }> } | null>(null); const [optionsError, setOptionsError] = useState<string | null>(null);
+  const router = useRouter(); const formRef = useRef<HTMLFormElement>(null); const [step, setStep] = useState(0); const [error, setError] = useState<string | null>(null); const [pending, setPending] = useState(false); const [mentionMode, setMentionMode] = useState(initial?.mentionRoleId === "FAM" ? "FAM" : initial?.mentionRoleId ? "CUSTOM_ROLE" : "NONE"); const [options, setOptions] = useState<{ channels: Array<{ id: string; name: string }>; roles: Array<{ id: string; name: string }> } | null>(null); const [optionsError, setOptionsError] = useState<string | null>(null);
   async function fetchOptions(): Promise<{ channels: Array<{ id: string; name: string }>; roles: Array<{ id: string; name: string }> }> { const response = await fetch("/api/giveaways/discord-options", { cache: "no-store" }); const body = await response.json().catch(() => ({})); if (!response.ok || !Array.isArray(body.channels) || !Array.isArray(body.roles)) throw new Error(); return { channels: body.channels, roles: body.roles }; }
   async function loadOptions() { setOptionsError(null); try { setOptions(await fetchOptions()); } catch { setOptionsError("Не удалось получить каналы и роли Discord. Проверьте, что LONDO Bot запущен."); } }
   useEffect(() => { let active = true; void fetchOptions().then((result) => { if (active) setOptions(result); }).catch(() => { if (active) setOptionsError("Не удалось получить каналы и роли Discord. Проверьте, что LONDO Bot запущен."); }); return () => { active = false; }; }, []);
@@ -41,7 +40,7 @@ export function GiveawayForm({ initial }: { initial?: Initial }) {
       setError(optionsError ?? "Подожди, пока загрузятся каналы и роли Discord.");
       return;
     }
-    if (!beginRequest("save")) return; setError(null);
+    setPending(true); setError(null);
     try {
       const form = new FormData(event.currentTarget);
       const payload = Object.fromEntries(form.entries()) as Record<string, FormDataEntryValue>;
@@ -55,7 +54,7 @@ export function GiveawayForm({ initial }: { initial?: Initial }) {
     } catch {
       setError("Не удалось связаться с сервером. Все введённые данные сохранены — попробуй ещё раз.");
     } finally {
-      endRequest();
+      setPending(false);
     }
   }
   const steps = ["О розыгрыше", "Сроки и площадка", "Кому и где показать"];

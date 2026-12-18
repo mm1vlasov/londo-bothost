@@ -26,29 +26,19 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
   const awayCount = currentRoster.filter(member => member.afkUntil).length;
 
   useEffect(() => {
-    const controller = new AbortController();
-    let pending = false;
+    let cancelled = false;
     const refresh = async () => {
-      if (document.hidden || pending) return;
-      pending = true;
       try {
-        const response = await fetch(`/api/roster/${family.toLowerCase()}`, { cache: "no-store", signal: controller.signal });
+        const response = await fetch(`/api/roster/${family.toLowerCase()}`, { cache: "no-store" });
         if (!response.ok) return;
         const data = await response.json() as { roster?: Array<Omit<RosterEntry, "totalVoiceSeconds"> & { totalVoiceSeconds: string | null }> };
-        if (!controller.signal.aborted && Array.isArray(data.roster)) setCurrentRoster(data.roster.map(member => ({ ...member, totalVoiceSeconds: member.totalVoiceSeconds === null ? null : BigInt(member.totalVoiceSeconds) })));
+        if (!cancelled && Array.isArray(data.roster)) setCurrentRoster(data.roster.map(member => ({ ...member, totalVoiceSeconds: member.totalVoiceSeconds === null ? null : BigInt(member.totalVoiceSeconds) })));
       } catch {
         // Polling is quiet; the next interval repairs temporary failures.
-      } finally {
-        pending = false;
       }
     };
-    document.addEventListener("visibilitychange", refresh);
     const interval = window.setInterval(() => { void refresh(); }, 5_000);
-    return () => {
-      controller.abort();
-      document.removeEventListener("visibilitychange", refresh);
-      window.clearInterval(interval);
-    };
+    return () => { cancelled = true; window.clearInterval(interval); };
   }, [family]);
 
   return (
@@ -99,7 +89,7 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
                   <thead><tr>{ROSTER_COLUMNS.map(column => <th key={column.key} scope="col" aria-sort={sort.key === column.key ? sort.direction === "asc" ? "ascending" : "descending" : "none"}><button type="button" onClick={() => setSort(current => nextRosterSort(current, column.key))}><span>{column.label}</span>{sort.key === column.key && <span aria-hidden="true">{sort.direction === "desc" ? " ↓" : " ↑"}</span>}</button></th>)}</tr></thead>
                   <tbody>{visibleRoster.map(member => (
                     <tr key={member.discordUserId}>
-                      <td>{member.profileId ? <Link prefetch={false} className="londo-roster-name" href={`/profile/${member.profileId}`} aria-label={`Открыть профиль ${member.gameNickname ?? member.discordDisplayName}`}>{member.gameNickname ?? member.discordDisplayName}</Link> : <span className="londo-roster-name">{member.gameNickname ?? member.discordDisplayName}</span>}{member.afkUntil && <span className="londo-ui-badge ml-2" data-tone="warning" title={`Отпуск до ${dateLabel(member.afkUntil)}`}>Отпуск</span>}</td>
+                      <td>{member.profileId ? <Link className="londo-roster-name" href={`/profile/${member.profileId}`} aria-label={`Открыть профиль ${member.gameNickname ?? member.discordDisplayName}`}>{member.gameNickname ?? member.discordDisplayName}</Link> : <span className="londo-roster-name">{member.gameNickname ?? member.discordDisplayName}</span>}{member.afkUntil && <span className="londo-ui-badge ml-2" data-tone="warning" title={`Отпуск до ${dateLabel(member.afkUntil)}`}>Отпуск</span>}</td>
                       <td>{member.staticId ?? "—"}</td>
                       <td><span className="londo-roster-discord">{member.discordUserId}</span></td>
                       <td><span className="londo-roster-rank"><RankLabel roleId={member.rankRoleId} colors={member.rankRoleId && member.rankColor ? { [member.rankRoleId]: member.rankColor } : undefined}>{member.rankDisplayName ?? "Без ранга"}</RankLabel></span></td>
@@ -112,7 +102,7 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
               <div className="londo-roster-mobile">{visibleRoster.map(member => (
                 <article className="londo-ui-surface londo-roster-mobile-card" key={member.discordUserId}>
                   <div className="londo-roster-mobile-top">
-                    <div className="min-w-0">{member.profileId ? <Link prefetch={false} className="londo-roster-name" href={`/profile/${member.profileId}`}>{member.gameNickname ?? member.discordDisplayName}</Link> : <p className="londo-roster-name">{member.gameNickname ?? member.discordDisplayName}</p>}<p className="londo-roster-discord">{member.discordUserId}</p></div>
+                    <div className="min-w-0">{member.profileId ? <Link className="londo-roster-name" href={`/profile/${member.profileId}`}>{member.gameNickname ?? member.discordDisplayName}</Link> : <p className="londo-roster-name">{member.gameNickname ?? member.discordDisplayName}</p>}<p className="londo-roster-discord">{member.discordUserId}</p></div>
                     <span className="londo-roster-rank"><RankLabel roleId={member.rankRoleId} colors={member.rankRoleId && member.rankColor ? { [member.rankRoleId]: member.rankColor } : undefined}>{member.rankDisplayName ?? "Без ранга"}</RankLabel></span>
                   </div>
                   {member.afkUntil && <span className="londo-ui-badge mt-3" data-tone="warning" title={`Отпуск до ${dateLabel(member.afkUntil)}`}>В отпуске до {dateLabel(member.afkUntil)}</span>}

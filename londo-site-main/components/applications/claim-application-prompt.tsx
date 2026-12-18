@@ -1,5 +1,4 @@
 "use client";
-import { useRequestLock } from "@/components/use-request-lock";
 
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
@@ -11,11 +10,11 @@ const serverSnapshot = () => false;
 
 export function ClaimApplicationPrompt({ id, family }: { id: string; family: "memphis" }) {
   const router = useRouter();
-  const [busy, beginRequest, endRequest] = useRequestLock();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   async function claim() {
-    if (!beginRequest()) return;
+    setBusy(true);
     try {
       const response = await fetch("/api/applications/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, family }) });
       const body = await response.json() as { error?: string };
@@ -24,7 +23,7 @@ export function ClaimApplicationPrompt({ id, family }: { id: string; family: "me
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Не удалось закрепить заявку.");
-      endRequest();
+      setBusy(false);
     }
   }
   if (!mounted) return null;

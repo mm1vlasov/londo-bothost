@@ -31,7 +31,6 @@ export function ServerArtwork() {
           className={`server-art server-art-${index + 1}${tablet ? "" : " server-art-tablet-hidden"}${mobile ? "" : " server-art-mobile-hidden"}`}
         >
           <Image
-            unoptimized
             src={`/servers/${encodeURIComponent(file)}`}
             alt=""
             width={200}

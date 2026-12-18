@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { sessionStaffState } from "@/lib/access/session-policy";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -37,12 +36,6 @@ export type SessionUser = {
   birthdayYear: number | null;
 };
 
-// Share only the DB read within this React server render. Each caller still checks access.
-const readSession = cache(async (tokenHash: string) => prisma.session.findUnique({
-    where: { tokenHash },
-    include: { user: { include: { accessSnapshot: true, staffAccessGrants: { where: { revokedAt: null } }, staffAccessCredential: { select: { pinSetAt: true, credentialVersion: true } } } } },
-  }));
-
 /** Reads the opaque httpOnly session cookie and validates it against PostgreSQL. */
 export async function getCurrentUser(options: { allowIncompleteBirthday?: boolean } = {}): Promise<SessionUser | null> {
   const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -51,7 +44,10 @@ export async function getCurrentUser(options: { allowIncompleteBirthday?: boolea
     return null;
   }
 
-  const session = await readSession(hashSessionToken(sessionToken));
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashSessionToken(sessionToken) },
+    include: { user: { include: { accessSnapshot: true, staffAccessGrants: { where: { revokedAt: null } }, staffAccessCredential: { select: { pinSetAt: true, credentialVersion: true } } } } },
+  });
 
   if (!session || session.expiresAt <= new Date() || session.user.status !== "ACTIVE") {
     return null;

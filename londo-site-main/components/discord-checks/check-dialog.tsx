@@ -1,10 +1,9 @@
 "use client";
-import { useRequestLock } from "@/components/use-request-lock";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { applyRequest } from "./client";
-import { ROLE_BATCH_LIMIT, ROLE_CACHE_MS, hasFreshRoles, watchlistRoleBatch, type GuildResult } from "@/lib/discord-checks/policy";
+import { ROLE_BATCH_LIMIT, watchlistRoleBatch, type GuildResult } from "@/lib/discord-checks/policy";
 import { roleMessage } from "@/lib/discord-checks/role-display";
 
 type Result = {
@@ -32,32 +31,15 @@ const messages: Record<string, string> = {
 export function CheckDialog({ applicationId, finalized }: { applicationId: string; finalized: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [data, setData] = useState<Result | null>(null);
-  const [busy, beginRequest, endRequest] = useRequestLock();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Все");
   const [loadingRoles, setLoadingRoles] = useState<string[]>([]);
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    if (!data) return;
-    const time = now;
-    const deadlines = data.guilds.flatMap(g => [
-      g.roleStatus === "AVAILABLE" ? Date.parse(g.roleCheckedAt ?? "") + ROLE_CACHE_MS : 0,
-      Date.parse(g.roleRetryAt ?? ""),
-    ]).filter(deadline => deadline > time);
-    if (!deadlines.length) return;
-    const timer = setTimeout(() => setNow(Date.now()), Math.max(1, Math.min(...deadlines) - time + 1));
-    return () => clearTimeout(timer);
-  }, [data, now]);
-
-  const eligible = data ? watchlistRoleBatch(data.guilds, now) : [];
-  function ready(guild: GuildResult) {
-    return !(Date.parse(guild.roleRetryAt ?? "") > now) &&
-      !hasFreshRoles(guild, now);
-  }
+  const roleRequest = useRef(false);
 
   async function load(fresh: boolean) {
-    if (!beginRequest(fresh ? "check" : undefined)) return;
+    setBusy(true);
     setError("");
     try {
       let result = await applyRequest<Result>({ operation: fresh ? "CHECK" : "RESULT", applicationId });
@@ -72,24 +54,23 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
         catch { setData(null); }
       }
     } finally {
-      setNow(Date.now());
-      endRequest();
+      setBusy(false);
     }
   }
 
   async function roles(guildId?: string) {
-    if (finalized || !data) return;
-    if (guildId ? !data.guilds.some(g => g.id === guildId && ready(g)) : !eligible.length) return;
-    if (!beginRequest(guildId ?? "batch")) return;
+    if (roleRequest.current || busy || finalized) return;
+    roleRequest.current = true;
+    setBusy(true);
     setError("");
-    setLoadingRoles(guildId ? [guildId] : eligible.map((guild) => guild.id));
+    setLoadingRoles(guildId ? [guildId] : watchlistRoleBatch(data?.guilds ?? []).map((guild) => guild.id));
     try {
       setData(await applyRequest<Result>({ operation: guildId ? "ROLES" : "WATCHLIST_ROLES", applicationId, ...(guildId ? { guildId } : {}) }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Ошибка загрузки ролей.");
     } finally {
-      setNow(Date.now());
-      endRequest();
+      roleRequest.current = false;
+      setBusy(false);
       setLoadingRoles([]);
     }
   }
@@ -101,7 +82,7 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
 
   return (
     <div className="mt-4">
-      <button className="ld-ui-button" disabled={busy} onClick={() => { dialog.current?.showModal(); void load(false); }}>Проверить Discord</button>
+      <button className="ld-ui-button" onClick={() => { dialog.current?.showModal(); void load(false); }}>Проверить Discord</button>
       <dialog ref={dialog} className="ld-ui-dialog" aria-labelledby="discord-check-title">
         <header className="ld-ui-dialogHeader">
           <div>
@@ -135,7 +116,7 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
             <div className="ld-ui-toolbar">
               <div className="ld-ui-actionGroup">
                 <button className="ld-ui-primaryButton" disabled={busy || finalized} onClick={() => void load(true)}>{busy ? "Проверка…" : "Обновить данные"}</button>
-                <button className="ld-ui-button" disabled={busy || finalized || !eligible.length} onClick={() => void roles()}>Проверить роли совпадений</button>
+                <button className="ld-ui-button" disabled={busy || finalized || !data.guilds.some((guild) => guild.matched)} onClick={() => void roles()}>Проверить роли совпадений</button>
               </div>
               <span className="ld-ui-muted">До {ROLE_BATCH_LIMIT} серверов за запрос.{finalized ? " Заявка завершена." : ""}</span>
             </div>
@@ -155,9 +136,9 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
                   {guild.matched && <span className="ld-ui-matchBadge">В списке проверки</span>}
                 </div>
                 <p className="ld-ui-muted">Администратор сервера: {guild.administrator === undefined ? "неизвестно" : guild.administrator ? "да" : "нет"}</p>
-                <p className="ld-ui-roleStatus" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
+                <p className="ld-ui-roleStatus whitespace-pre-line" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
                 <div className="ld-ui-guildFooter">
-                  <button className="ld-ui-button" disabled={busy || finalized || !ready(guild)} onClick={() => void roles(guild.id)}>{loadingRoles.includes(guild.id) ? "Загрузка…" : ready(guild) ? "Показать роли" : guild.roleStatus === "AVAILABLE" ? "Роли загружены" : "Повтор позже"}</button>
+                  <button className="ld-ui-button" disabled={busy || finalized} onClick={() => void roles(guild.id)}>{loadingRoles.includes(guild.id) ? "Загрузка…" : "Показать роли"}</button>
                   <div className="ld-ui-roleMeta">
                     {guild.roleCheckedAt && <span>Обновлено {new Date(guild.roleCheckedAt).toLocaleString("ru-RU")}</span>}
                     {guild.roleRetryAt && <span>Повтор доступен {new Date(guild.roleRetryAt).toLocaleString("ru-RU")}</span>}

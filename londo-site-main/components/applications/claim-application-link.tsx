@@ -1,5 +1,4 @@
 "use client";
-import { useRequestLock } from "@/components/use-request-lock";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,11 +8,11 @@ import { createPortal } from "react-dom";
 export function ClaimApplicationLink({ id, family, href, completed, claimed, claimedByName, owned }: { id: string; family: "memphis"; href: string; completed: boolean; claimed: boolean; claimedByName: string | null; owned: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busy, beginRequest, endRequest] = useRequestLock();
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function claim() {
-    if (!beginRequest()) return;
+    setBusy(true);
     setError(null);
     try {
       const response = await fetch("/api/applications/claim", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, family }) });
@@ -22,7 +21,7 @@ export function ClaimApplicationLink({ id, family, href, completed, claimed, cla
       router.push(href);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Не удалось закрепить заявку.");
-      endRequest();
+      setBusy(false);
     }
   }
 
