@@ -36,7 +36,7 @@ export function ClaimApplicationLink({ id, family, href, completed, claimed, cla
         <h2 id="claim-application-title" className="londo-ui-title mt-2 text-2xl">Взять заявку на себя?</h2>
         <p className="londo-ui-description mt-3">После подтверждения заявка закрепится за вами, и другие рекруты не смогут её рассматривать.</p>
         {error ? <p className="londo-ui-alert mt-4" data-tone="danger" role="alert">{error}</p> : null}
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
+        <div className="ld-dialog-actions mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" className="londo-ui-button" onClick={() => setOpen(false)} disabled={busy}>Отмена</button>
           <button type="button" className="londo-ui-button londo-ui-button-primary" onClick={() => void claim()} disabled={busy}>{busy ? "Закрепление..." : "Да, взять заявку"}</button>
         </div>

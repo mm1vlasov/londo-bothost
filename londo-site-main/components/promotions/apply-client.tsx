@@ -67,7 +67,7 @@ export function PromotionApplyClient() {
   }
 
   return <div className="ld-promotions-root" aria-busy={busy || loading}>
-    <Link className="ld-promotions-back" href="/profile">← Профиль</Link>
+    <Link data-return="page" className="ld-promotions-back" href="/profile">← Профиль</Link>
     <header className="ld-promotions-hero"><div className="ld-promotions-heroCopy"><p className="ld-promotions-eyebrow">LONDO · РАЗВИТИЕ</p><h1>Заявка на повышение</h1><p>Выберите семью и ранг, ознакомьтесь с требованиями и заполните форму. Заявка попадёт рекрутерам на сайте.</p></div></header>
     {message && <p className="ld-promotions-notice" data-tone={message.error ? "error" : "info"} role={message.error ? "alert" : "status"}>{message.text}</p>}
     {loading ? <p className="ld-promotions-loading" role="status">Загружаем доступные ранги…</p> : !catalog?.families.length ? <div className="ld-promotions-empty"><h2>Нет активного членства в семье</h2><p>Форма повышения доступна участникам MEMPHIS с активным членством.</p></div> : <>

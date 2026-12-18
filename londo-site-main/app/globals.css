@@ -1649,7 +1649,7 @@ body:has(.roulette-page) { min-width:0; }
 .ld-profile-view-body{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .ld-profile-view-mainColumn{padding:32px 40px 36px;min-width:0}
 .ld-profile-view-sideColumn{padding:36px 32px 36px;border-left:1px solid var(--line);min-width:0;background:var(--surface)}
-.ld-profile-view-about h2{font-size:25px;font-weight:550;letter-spacing:-.04em;margin:0 0 22px}
+
 .ld-profile-view-about .ld-profile-view-eyebrow{color:var(--muted);margin:0 0 10px}
 .ld-profile-view-bio{font-size:15px;line-height:1.85;color:#c3bec9;margin:0;max-width:520px;white-space:pre-wrap;overflow-wrap:anywhere}
 .ld-profile-view-sectionTitle{font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 16px}
@@ -1766,7 +1766,7 @@ body:has(.roulette-page) { min-width:0; }
 .ld-profile-view-controls{justify-content:flex-start}
 .ld-profile-view-specimen{align-items:flex-start;flex-direction:column}
 .ld-profile-view-rosterButton{width:100%}
-.ld-profile-view-about h2{font-size:24px}}
+}
 @container profile (max-width:480px){
 .ld-profile-view-container{width:calc(100% - 24px)}
 .ld-profile-view-siteHeader{padding:0 16px;height:66px}
@@ -1795,7 +1795,7 @@ body:has(.roulette-page) { min-width:0; }
 .ld-profile-view-badge{font-size:8px;padding:6px 8px}
 .ld-profile-view-mainColumn{padding:24px 18px}
 .ld-profile-view-bio{font-size:var(--kit-caption);line-height:1.85}
-.ld-profile-view-about h2{font-size:23px;margin-bottom:20px}
+
 .ld-profile-view-sectionTitle{font-size:var(--kit-caption)}
 .ld-profile-view-sectionTitle>span{font-size:8px}
 .ld-profile-view-familySection{margin-top:26px}
@@ -2695,3 +2695,47 @@ html:has(.ld-server-editor[open]) { overflow: hidden; }
   .londo-ui-tabs.ld-afk-tabs > a { flex: 1 1 0; min-width: 0; padding-inline: 2px; font-size: .8125rem; white-space: normal; overflow-wrap: anywhere; }
   .ld-afk-search > :not([type=hidden]) { flex: 1 1 100%; width: 100%; }
 }
+
+/* Keep the Discord controls outside the scrolling results. */
+.ld-ui-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+.ld-ui-dialogHeader { flex: none; }
+.ld-ui-dialogScroll { overflow: auto; overscroll-behavior: contain; }
+@media (max-height: 480px), (max-width: 420px) {
+  .ld-ui-dialogEyebrow { display: none; }
+  .ld-ui-dialogHeader { gap: 8px; padding-bottom: 10px; align-items: center; }
+  .ld-ui-dialogHeader h2 { font-size: 18px; }
+}
+
+/* Custom confirmation panels also need a scroll boundary on short screens. */
+[aria-modal="true"].fixed > :is(form, section, div),
+section[aria-modal="true"] {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 5rem;
+}
+dialog { scroll-padding-bottom: 5rem; }
+.ld-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background-color: var(--raised);
+  padding-block: 8px;
+}
+.ld-floating-return {
+  position: fixed;
+  z-index: 40;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--kit-control);
+  background: var(--raised);
+  color: var(--foreground);
+  box-shadow: 0 4px 20px #0006;
+  cursor: pointer;
+}
+.ld-floating-return:hover { border-color: currentColor; }
+.ld-floating-return:disabled { opacity: .6; cursor: wait; }
+body:has(dialog[open], [aria-modal="true"]) .ld-floating-return { display: none; }

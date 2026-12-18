@@ -138,7 +138,7 @@ export function ApplicationActions({
             <h3 id="reject-dialog-title" className="londo-ui-title mt-2 text-2xl">Отклонить заявку</h3>
             <label className="londo-ui-label mt-5 block" htmlFor="rejectionReason">Причина отклонения</label>
             <textarea id="rejectionReason" name="rejectionReason" required minLength={1} maxLength={1000} rows={5} className="londo-ui-control mt-2" placeholder="Укажите причину отклонения." />
-            <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <div className="ld-dialog-actions mt-6 flex flex-wrap justify-end gap-3">
               <button type="button" onClick={() => setRejectOpen(false)} className="londo-ui-button">Отмена</button>
               <button type="submit" disabled={isPending} className="londo-ui-button londo-ui-button-danger disabled:opacity-60">{isPending ? "Обработка..." : "Подтвердить отклонение"}</button>
             </div>

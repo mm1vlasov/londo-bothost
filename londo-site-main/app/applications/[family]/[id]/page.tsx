@@ -73,7 +73,7 @@ export default async function ApplicationDetailsPage({
       {claim === "1" && application.status !== "ACCEPTED" && application.status !== "REJECTED" && !application.claimedByUserId ? <ClaimApplicationPrompt id={application.id} family={slug} /> : null}
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link href={`/applications/${slug}?tab=${application.status === "NEW" ? "new" : application.status === "CALL" ? "call" : "history"}`} className="londo-ui-button"><span aria-hidden="true">←</span> К заявкам</Link>
+          <Link data-return="page" href={`/applications/${slug}?tab=${application.status === "NEW" ? "new" : application.status === "CALL" ? "call" : "history"}`} className="londo-ui-button"><span aria-hidden="true">←</span> К заявкам</Link>
           <p className="londo-ui-tooltip">Панель рекрута <span aria-hidden="true">/</span> {familyLabel(family)} <span aria-hidden="true">/</span> Заявки</p>
         </div>
         <section className="londo-ui-surface mt-5 p-5 sm:p-7">

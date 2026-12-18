@@ -27,7 +27,7 @@ export async function FamilyAfk({ family, query }: { family: "MEMPHIS"; query: {
       <Header user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link href={`/${family.toLowerCase()}`} className="londo-button-ghost h-10 items-center px-4">
+        <Link data-return="page" href={`/${family.toLowerCase()}`} className="londo-button-ghost h-10 items-center px-4">
           ← {family}
         </Link>
         <p className="text-sm text-muted">Панель рекрута / {family} / Отпуск</p>

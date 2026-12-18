@@ -94,7 +94,7 @@ export function Watchlist() {
         <label className="ld-ui-field"><span>Пригласительная ссылка <span className="ld-ui-optionalLabel">необязательно</span></span><input type="url" className="ld-ui-input" value={value.inviteUrl} onChange={e => setValue({ ...value, inviteUrl: e.target.value })} placeholder="https://discord.gg/..."/></label>
         <label className="ld-ui-toggle"><input type="checkbox" checked={value.enabled} onChange={e => setValue({ ...value, enabled: e.target.checked })}/><span><strong>Использовать при проверке</strong><small>Выключенный сервер останется в списке, но учитываться не будет.</small></span></label>
         {formError && <p className="ld-ui-error" role="alert">{formError}</p>}
-        <div className="ld-ui-actions"><button className="ld-ui-primary" type="submit" disabled={busy}>{busy ? "Сохраняем…" : editing ? "Сохранить изменения" : "Добавить сервер"}</button><button type="button" className="ld-ui-button" disabled={busy} onClick={() => dialog.current?.close()}>Отмена</button></div>
+        <div className="ld-dialog-actions ld-ui-actions"><button className="ld-ui-primary" type="submit" disabled={busy}>{busy ? "Сохраняем…" : editing ? "Сохранить изменения" : "Добавить сервер"}</button><button type="button" className="ld-ui-button" disabled={busy} onClick={() => dialog.current?.close()}>Отмена</button></div>
       </fieldset>
     </form>
     </dialog>

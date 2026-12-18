@@ -21,7 +21,7 @@ export default async function ApplicationsPage() {
               Этот раздел доступен только рекрутерам и администрации.
               {user ? " Обратитесь к администратору для получения роли." : " Войдите через Discord, чтобы продолжить."}
             </p>
-            <Link href="/" className="londo-button-ghost mt-7 h-11 px-5">
+            <Link data-return="page" href="/" className="londo-button-ghost mt-7 h-11 px-5">
               Вернуться на главную
             </Link>
           </section>

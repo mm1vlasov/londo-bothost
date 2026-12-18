@@ -46,7 +46,7 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
       <Header user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <Link href={familyPath} className="londo-ui-button"><span aria-hidden="true">←</span> {family}</Link>
+          <Link data-return="page" href={familyPath} className="londo-ui-button"><span aria-hidden="true">←</span> {family}</Link>
           <p className="londo-ui-tooltip">Панель рекрута <span aria-hidden="true">/</span> {family} <span aria-hidden="true">/</span> Состав</p>
         </div>
 

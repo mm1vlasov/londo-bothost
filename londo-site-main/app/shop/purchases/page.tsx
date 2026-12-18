@@ -22,7 +22,7 @@ export default async function PurchasesPage({searchParams}:{searchParams:Promise
     <Header user={user}/>
     <FamilySettingsLayout access={user.effectiveAccess} pathname="/shop/purchases"/>
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/shop" className="londo-button-ghost px-4">← Вернуться в магазин</Link>
+      <Link data-return="page" href="/shop" className="londo-button-ghost px-4">← Вернуться в магазин</Link>
       <p className="londo-eyebrow mt-8">Магазин сообщества</p>
       <h1 className="my-3 text-3xl font-bold">История покупок</h1>
       <p className="mb-6 text-sm text-muted">Проверь выдачу товаров и при необходимости помоги участнику.</p>

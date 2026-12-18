@@ -61,8 +61,8 @@ export function ShopForm({shops,item,settings=false,initialFamily="MEMPHIS"}:{sh
     <section data-shop-step="2" hidden={step!==2} aria-labelledby="shop-step-heading-2"><h2 id="shop-step-heading-2" data-shop-heading="2" tabIndex={-1} className="londo-form-step-title">Порядок и публикация</h2><p className="londo-form-step-hint">Настрой порядок в списке и реши, показывать ли товар сразу.</p><label>Позиция в списке<input className={input} name="sortOrder" type="number" min="0" max="2147483647" step="1" defaultValue={item?.sortOrder||0}/></label><label className="flex items-center gap-3"><input name="isActive" type="checkbox" defaultChecked={item?.isActive??true}/> Показывать товар участникам</label></section>
    </>}
    {error&&<p role="alert" className="text-accent-soft">{error}</p>}
-   <div className="londo-form-actions">{step>0&&<button type="button" disabled={busy} className="londo-button-ghost px-4" onClick={()=>{setError("");setStep(current=>current-1);}}>Назад</button>}<button disabled={busy} className="londo-button px-4 py-3">{busy?"Сохранение…":step<2?"Продолжить":settings?"Сохранить настройки":"Сохранить товар"}</button></div>
-   <Link href="/shop">Вернуться в магазин</Link>
+   <div className="londo-form-actions">{step>0&&<button data-return="step" type="button" disabled={busy} className="londo-button-ghost px-4" onClick={()=>{setError("");setStep(current=>current-1);}}>Назад</button>}<button disabled={busy} className="londo-button px-4 py-3">{busy?"Сохранение…":step<2?"Продолжить":settings?"Сохранить настройки":"Сохранить товар"}</button></div>
+   <Link data-return="page" href="/shop">Вернуться в магазин</Link>
   </form>
   {settings&&<div className="mt-6 max-w-2xl"><Preview shop={shop}/></div>}
  </>;
