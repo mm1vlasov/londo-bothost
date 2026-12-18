@@ -348,7 +348,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                 </div>
                 {currentFamilyApplication && <p className="ld-ui-inlineNotice">У тебя уже есть активная заявка в <FamilyServerIcon family={currentFamilyApplication.family} size="inline" /> {familyLabel[currentFamilyApplication.family]}. Её статус отображается ниже.</p>}
                 <div className="ld-ui-stepActions">
-                  <button type="button" className="ld-ui-secondaryAction" onClick={() => goTo(1)}>← Назад</button>
+                  <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(1)}>← Назад</button>
                   {currentFamilyApplication ? (
                     <a className="ld-ui-primaryAction" href="#my-applications">Посмотреть заявку <span aria-hidden="true">↓</span></a>
                   ) : (
@@ -407,7 +407,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                     );
                   })}
                   <div className="ld-ui-stepActions">
-                    <button type="button" className="ld-ui-secondaryAction" onClick={() => goTo(2)}>← К выбору семьи</button>
+                    <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(2)}>← К выбору семьи</button>
                     <button type="submit" className="ld-ui-primaryAction">Продолжить <span aria-hidden="true">→</span></button>
                   </div>
                 </form>
@@ -459,7 +459,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                     );
                   })}
                   <div className="ld-ui-stepActions">
-                    <button type="button" className="ld-ui-secondaryAction" onClick={() => goTo(3)}>← Назад</button>
+                    <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(3)}>← Назад</button>
                     <button type="submit" className="ld-ui-primaryAction">К проверке <span aria-hidden="true">→</span></button>
                   </div>
                 </form>
@@ -479,7 +479,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                 </dl>
                 <div className="ld-ui-reviewPrivacy">После отправки статус появится в разделе «Мои заявки». Команда свяжется с тобой в Discord.</div>
                 <div className="ld-ui-stepActions">
-                  <button type="button" className="ld-ui-secondaryAction" onClick={() => goTo(4)}>← Изменить ответы</button>
+                  <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(4)}>← Изменить ответы</button>
                   <button type="button" className="ld-ui-primaryAction" onClick={() => void submitApplication()} disabled={submitting || !draftReady} aria-busy={submitting}>
                     {submitting ? <><span className="ld-ui-spinner" aria-hidden="true" />Отправляем…</> : "Отправить заявку"}
                   </button>

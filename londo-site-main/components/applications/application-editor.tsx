@@ -37,7 +37,7 @@ export function ApplicationEditor({ applicationId, family, answers }: { applicat
           </label>; })}
           <p className="text-xs text-muted">Возраст: 16–99. Ссылка на скриншот должна начинаться с http:// или https://.</p>
           <p role="alert" className="text-sm text-rose-200">{message}</p>
-          <div className="flex flex-wrap justify-end gap-3">
+          <div className="ld-dialog-actions flex flex-wrap justify-end gap-3">
             <button type="button" className="londo-button-ghost px-4 py-2" onClick={() => dialog.current?.close()}>Отмена</button>
             <button type="submit" className="londo-button-primary px-4 py-2 disabled:opacity-50">{pending ? "Сохранение…" : "Сохранить изменения"}</button>
           </div>

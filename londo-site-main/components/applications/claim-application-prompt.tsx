@@ -33,7 +33,7 @@ export function ClaimApplicationPrompt({ id, family }: { id: string; family: "me
       <h2 id="claim-application-title" className="londo-ui-title mt-2 text-2xl">Закрепить заявку за собой?</h2>
       <p className="londo-ui-description mt-3">После подтверждения другие рекруты не смогут её рассматривать.</p>
       {error ? <p className="londo-ui-alert mt-4" data-tone="danger" role="alert">{error}</p> : null}
-      <div className="mt-6 flex justify-end gap-3"><button type="button" className="londo-ui-button" disabled={busy} onClick={() => router.replace(`/applications/${family}/${id}`)}>Отмена</button><button type="button" className="londo-ui-button londo-ui-button-primary" disabled={busy} onClick={() => void claim()}>{busy ? "Закрепление..." : "Да, закрепить"}</button></div>
+      <div className="ld-dialog-actions mt-6 flex justify-end gap-3"><button type="button" className="londo-ui-button" disabled={busy} onClick={() => router.replace(`/applications/${family}/${id}`)}>Отмена</button><button type="button" className="londo-ui-button londo-ui-button-primary" disabled={busy} onClick={() => void claim()}>{busy ? "Закрепление..." : "Да, закрепить"}</button></div>
     </div>
   </div>, document.body);
 }

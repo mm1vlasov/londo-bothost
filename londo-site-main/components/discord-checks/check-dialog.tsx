@@ -91,62 +91,64 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
           </div>
           <button className="ld-ui-closeButton" onClick={() => dialog.current?.close()}>Закрыть</button>
         </header>
-        {error && <p className="ld-ui-error" role="status">{error}</p>}
-        {data && <div className="ld-ui-dialogContent">
-          <section className="ld-ui-candidateCard">
-            <span className="ld-ui-candidateAvatar" aria-hidden="true">{data.candidate.slice(0, 1).toUpperCase()}</span>
-            <div className="ld-ui-candidateInfo">
-              <h3>{data.candidate}</h3>
-              <p>Discord ID <span>{data.discordId}</span></p>
-            </div>
-            <span className={data.status === "SUCCESS" ? "ld-ui-statusSuccess" : "ld-ui-statusNeutral"}>
-              {messages[data.status] ?? (data.status === "SUCCESS" ? "Проверка выполнена" : "Проверка недоступна")}
-            </span>
-          </section>
-
-          <section className="ld-ui-summaryGrid" aria-label="Итоги проверки">
-            <div><span>{data.previous ? "Предыдущая проверка" : "Дата проверки"}</span><strong>{data.checkedAt ? new Date(data.checkedAt).toLocaleString("ru-RU") : "Не проводилась"}</strong></div>
-            <div><span>Серверов проверено</span><strong>{data.guilds.length}</strong></div>
-            <div><span>Совпадений со списком</span><strong>{data.matches}</strong></div>
-          </section>
-
-          <p className="ld-ui-helpBox">Здесь показаны данные, которые вернул Discord API. Совпадение помогает рекрутеру при рассмотрении заявки, но не принимает решение автоматически. Роли загружаются отдельно по запросу; кэш действует 5 минут.</p>
-
-          <div className="ld-ui-toolbar">
-            <div className="ld-ui-actionGroup">
-              <button className="ld-ui-primaryButton" disabled={busy || finalized} onClick={() => void load(true)}>{busy ? "Проверка…" : "Обновить данные"}</button>
-              <button className="ld-ui-button" disabled={busy || finalized || !data.guilds.some((guild) => guild.matched)} onClick={() => void roles()}>Проверить роли совпадений</button>
-            </div>
-            <span className="ld-ui-muted">До {ROLE_BATCH_LIMIT} серверов за запрос.{finalized ? " Заявка завершена." : ""}</span>
-          </div>
-
-          <div className="ld-ui-listTools">
-            <label className="ld-ui-searchField">Поиск сервера<input className="ld-ui-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Начните вводить название" /></label>
-            <div className="ld-ui-filterGroup" aria-label="Фильтр серверов">
-              {["Все", "Совпадения", "Остальные"].map((item) => <button key={item} className={filter === item ? "ld-ui-filterSelected" : "ld-ui-filterButton"} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
-            </div>
-          </div>
-
-          <div className="ld-ui-guildGrid">
-            {filteredGuilds.map((guild) => <article className={guild.matched ? `ld-ui-guildCard ld-ui-guildMatched` : "ld-ui-guildCard"} key={guild.id}>
-              <div className="ld-ui-guildHeading">
-                {guild.icon ? <Image unoptimized src={guild.icon} width={44} height={44} alt="" className="ld-ui-guildIcon" /> : <span className="ld-ui-guildIconFallback">{guild.name.slice(0, 1).toUpperCase()}</span>}
-                <div><h3>{guild.name}</h3><p>ID сервера · {guild.id}</p></div>
-                {guild.matched && <span className="ld-ui-matchBadge">В списке проверки</span>}
+        <div className="ld-ui-dialogScroll">
+          {error && <p className="ld-ui-error" role="status">{error}</p>}
+          {data && <div className="ld-ui-dialogContent">
+            <section className="ld-ui-candidateCard">
+              <span className="ld-ui-candidateAvatar" aria-hidden="true">{data.candidate.slice(0, 1).toUpperCase()}</span>
+              <div className="ld-ui-candidateInfo">
+                <h3>{data.candidate}</h3>
+                <p>Discord ID <span>{data.discordId}</span></p>
               </div>
-              <p className="ld-ui-roleStatus" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
-              <div className="ld-ui-guildFooter">
-                <button className="ld-ui-button" disabled={busy || finalized} onClick={() => void roles(guild.id)}>{loadingRoles.includes(guild.id) ? "Загрузка…" : "Показать роли"}</button>
-                <div className="ld-ui-roleMeta">
-                  {guild.roleCheckedAt && <span>Обновлено {new Date(guild.roleCheckedAt).toLocaleString("ru-RU")}</span>}
-                  {guild.roleRetryAt && <span>Повтор доступен {new Date(guild.roleRetryAt).toLocaleString("ru-RU")}</span>}
-                  {guild.roleSource === "BOT" && <span>Данные предоставлены ботом LONDO</span>}
+              <span className={data.status === "SUCCESS" ? "ld-ui-statusSuccess" : "ld-ui-statusNeutral"}>
+                {messages[data.status] ?? (data.status === "SUCCESS" ? "Проверка выполнена" : "Проверка недоступна")}
+              </span>
+            </section>
+
+            <section className="ld-ui-summaryGrid" aria-label="Итоги проверки">
+              <div><span>{data.previous ? "Предыдущая проверка" : "Дата проверки"}</span><strong>{data.checkedAt ? new Date(data.checkedAt).toLocaleString("ru-RU") : "Не проводилась"}</strong></div>
+              <div><span>Серверов проверено</span><strong>{data.guilds.length}</strong></div>
+              <div><span>Совпадений со списком</span><strong>{data.matches}</strong></div>
+            </section>
+
+            <p className="ld-ui-helpBox">Здесь показаны данные, которые вернул Discord API. Совпадение помогает рекрутеру при рассмотрении заявки, но не принимает решение автоматически. Роли загружаются отдельно по запросу; кэш действует 5 минут.</p>
+
+            <div className="ld-ui-toolbar">
+              <div className="ld-ui-actionGroup">
+                <button className="ld-ui-primaryButton" disabled={busy || finalized} onClick={() => void load(true)}>{busy ? "Проверка…" : "Обновить данные"}</button>
+                <button className="ld-ui-button" disabled={busy || finalized || !data.guilds.some((guild) => guild.matched)} onClick={() => void roles()}>Проверить роли совпадений</button>
+              </div>
+              <span className="ld-ui-muted">До {ROLE_BATCH_LIMIT} серверов за запрос.{finalized ? " Заявка завершена." : ""}</span>
+            </div>
+
+            <div className="ld-ui-listTools">
+              <label className="ld-ui-searchField">Поиск сервера<input className="ld-ui-input" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Начните вводить название" /></label>
+              <div className="ld-ui-filterGroup" aria-label="Фильтр серверов">
+                {["Все", "Совпадения", "Остальные"].map((item) => <button key={item} className={filter === item ? "ld-ui-filterSelected" : "ld-ui-filterButton"} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
+              </div>
+            </div>
+
+            <div className="ld-ui-guildGrid">
+              {filteredGuilds.map((guild) => <article className={guild.matched ? `ld-ui-guildCard ld-ui-guildMatched` : "ld-ui-guildCard"} key={guild.id}>
+                <div className="ld-ui-guildHeading">
+                  {guild.icon ? <Image unoptimized src={guild.icon} width={44} height={44} alt="" className="ld-ui-guildIcon" /> : <span className="ld-ui-guildIconFallback">{guild.name.slice(0, 1).toUpperCase()}</span>}
+                  <div><h3>{guild.name}</h3><p>ID сервера · {guild.id}</p></div>
+                  {guild.matched && <span className="ld-ui-matchBadge">В списке проверки</span>}
                 </div>
-              </div>
-            </article>)}
-            {!filteredGuilds.length && <p className="ld-ui-emptyResults">Серверы по заданным условиям не найдены.</p>}
-          </div>
-        </div>}
+                <p className="ld-ui-roleStatus" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
+                <div className="ld-ui-guildFooter">
+                  <button className="ld-ui-button" disabled={busy || finalized} onClick={() => void roles(guild.id)}>{loadingRoles.includes(guild.id) ? "Загрузка…" : "Показать роли"}</button>
+                  <div className="ld-ui-roleMeta">
+                    {guild.roleCheckedAt && <span>Обновлено {new Date(guild.roleCheckedAt).toLocaleString("ru-RU")}</span>}
+                    {guild.roleRetryAt && <span>Повтор доступен {new Date(guild.roleRetryAt).toLocaleString("ru-RU")}</span>}
+                    {guild.roleSource === "BOT" && <span>Данные предоставлены ботом LONDO</span>}
+                  </div>
+                </div>
+              </article>)}
+              {!filteredGuilds.length && <p className="ld-ui-emptyResults">Серверы по заданным условиям не найдены.</p>}
+            </div>
+          </div>}
+        </div>
       </dialog>
     </div>
   );

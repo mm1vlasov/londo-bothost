@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatingReturn } from "@/components/floating-return";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 import { ServerArtwork } from "@/components/server-artwork";
@@ -13,5 +14,6 @@ export function SiteTheme({ children, guest = false }: { children: ReactNode; gu
   return <div className="londo-site-theme" data-guest={guest ? "true" : undefined}>
     <div className="londo-site-artwork" aria-hidden="true"><ServerArtwork /></div>
     <div className="londo-site-content">{children}</div>
+    <FloatingReturn />
   </div>;
 }

@@ -95,7 +95,7 @@ export function GiveawayForm({ initial }: { initial?: Initial }) {
     {optionsError ? <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300/25 bg-amber-300/10 px-4 py-3 text-sm text-accent-soft"><span>{optionsError}</span><button type="button" onClick={() => void loadOptions()} className="londo-button-ghost h-8 px-3">Повторить</button></div> : null}
     {error ? <p role="alert" className="mt-5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error}</p> : null}
     <div className="londo-form-actions">
-      {step > 0 && <button type="button" disabled={pending} className="londo-button-ghost px-5" onClick={() => { setError(null); setStep((current) => current - 1); }}>Назад</button>}
+      {step > 0 && <button data-return="step" type="button" disabled={pending} className="londo-button-ghost px-5" onClick={() => { setError(null); setStep((current) => current - 1); }}>Назад</button>}
       <button type="submit" disabled={pending} className="londo-button px-5 disabled:opacity-60">{pending ? "Сохраняем…" : step < 2 ? "Продолжить" : initial ? "Сохранить изменения" : "Создать розыгрыш"}</button>
     </div>
   </form>;
