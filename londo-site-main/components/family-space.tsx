@@ -40,7 +40,7 @@ export function FamilySpace({ applicationsHref, family, stats, user }: FamilySpa
       <Header user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="ld-family-space-topbar">
-          <Link data-return="page" href="/dashboard" className="londo-ui-button"><span aria-hidden="true">←</span> Панель рекрута</Link>
+          <Link data-return="page" href="/profile" className="londo-ui-button"><span aria-hidden="true">←</span> Мой профиль</Link>
           <span className="londo-ui-eyebrow">Пространство семьи</span>
         </div>
 

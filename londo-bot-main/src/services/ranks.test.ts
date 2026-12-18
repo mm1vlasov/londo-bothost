@@ -28,7 +28,7 @@ function member(roleIds: string[], id = "926534588023590922", roleNames: Record<
 }
 
 test("rank resolver honors the configured Memphis hierarchy chain", () => {
-  const memphis = ["OWNER", "MEMPHIS_DEP_OWNER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT", "MEMPHIS_RECRUIT", "LEGEND", "ELITE", "MAIN", "LONDEST_LONDO", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"];
+  const memphis = ["OWNER", "MEMPHIS_DEP_OWNER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT", "MEMPHIS_RECRUIT", "ELITE", "LEGEND", "MAIN", "LONDEST_LONDO", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"];
   for (const [index, key] of memphis.entries()) assert.equal(resolveFamilyRank(member(memphis.slice(index).map(rank)), "MEMPHIS")?.key, key);
 });
 
@@ -68,9 +68,10 @@ test("a recognized role name overrides a stale ID that used to belong to another
   assert.equal(resolveFamilyRank(member([ownerId], "renamed", { [ownerId]: "Dep.Owner" }), "MEMPHIS")?.key, "MEMPHIS_DEP_OWNER");
 });
 
-test("special ranks win ties with Main and Chief Recruit stays visible alongside staff", () => {
+test("Elite precedes Legend and Main and Chief Recruit stays visible alongside staff", () => {
   const resolve = (...keys: string[]) => resolveFamilyRank(member(keys.map(rank)), "MEMPHIS");
   assert.equal(resolve("MAIN", "ELITE")?.label, "Elite");
-  assert.equal(resolve("MAIN", "ELITE", "LEGEND")?.label, "Legend");
+  assert.equal(resolve("MAIN", "ELITE", "LEGEND")?.label, "Elite");
+  assert.equal(resolve("MAIN", "LEGEND")?.label, "Legend");
   assert.equal(resolve("MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT")?.label, "High Staff (MEM) · Chief Recruit");
 });

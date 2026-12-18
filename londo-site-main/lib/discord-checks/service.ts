@@ -75,7 +75,7 @@ export async function runCheck(user:SessionUser,id:string){
   const guilds=await readGuilds(credential.tokens.access_token,credential.tokens.scope);
   const saved=await prisma.discordApplicationCheck.findFirst({where:{applicationId:id,status:"SUCCESS",expiresAt:{gt:new Date()}},orderBy:{checkedAt:"desc"}});
   const cached=Array.isArray(saved?.resultSnapshot)?saved.resultSnapshot as unknown as GuildResult[]:[];
-  for(let i=0;i<guilds.length;i++){const previous=cached.find(g=>g.id===guilds[i].id);if(previous&&hasFreshRoles(previous))guilds[i]={...previous,name:guilds[i].name,icon:guilds[i].icon};}
+  for(let i=0;i<guilds.length;i++){const previous=cached.find(g=>g.id===guilds[i].id);if(previous&&hasFreshRoles(previous))guilds[i]={...previous,administrator:guilds[i].administrator,name:guilds[i].name,icon:guilds[i].icon};}
   await prisma.$transaction(async tx=>{
    await tx.$queryRaw`SELECT id FROM "DiscordOAuthConsent" WHERE id=${credential.id} FOR UPDATE`;
    const consent=await tx.discordOAuthConsent.findUnique({where:{id:credential.id}});
@@ -106,11 +106,20 @@ export async function loadApplicationRoles(user:SessionUser,id:string,guildId:un
   let result:GuildResult;
   if(target.id===londoGuildId()){
    try{result=await candidateRoleQueue(`LONDO_BOT:${credential.consentedAt.toISOString()}`).run<GuildResult>(app.discordUserId,async()=>{
-    const response=await shopBot<{status:string;roles?:string[];roleNames?:Record<string,string>}>("/internal/discord/applications/member-roles",{discordId:app.discordUserId});
+    const response=await shopBot<{status:string;roles?:string[];roleNames?:Record<string,string>;roleAdmins?:Record<string,boolean>}>("/internal/discord/applications/member-roles",{discordId:app.discordUserId});
     const valid=response.status==="MEMBER"&&Array.isArray(response.roles)&&response.roles.every(role=>/^\d{17,20}$/.test(role));
-    return {id:target.id,name:target.name,icon:target.icon,roles:valid?response.roles!:null,roleStatus:valid?"AVAILABLE":"UNAVAILABLE",roleSource:"BOT",roleCheckedAt:new Date().toISOString(),...(valid&&response.roleNames?{roleNames:response.roleNames}:{})};
+    return {id:target.id,name:target.name,icon:target.icon,roles:valid?response.roles!:null,roleStatus:valid?"AVAILABLE":"UNAVAILABLE",roleSource:"BOT",roleCheckedAt:new Date().toISOString(),...(valid&&response.roleNames?{roleNames:response.roleNames,roleAdmins:response.roleAdmins??{}}:{})};
    },ROLE_CACHE_MS,result=>result.roleStatus==="AVAILABLE");}catch{result={id:target.id,name:target.name,icon:target.icon,roles:null,roleStatus:"API_ERROR",roleSource:"BOT",roleCheckedAt:new Date().toISOString()};}
   }else result=await readMemberRoles(target,credential.tokens.access_token,credential.tokens.scope,queue);
+  if (result.roles?.length && result.roleSource === "OAUTH") {
+    // Resolve only the IDs returned for the consenting member, using the bot's existing cache.
+    try {
+      const details = await shopBot<Pick<GuildResult,"roleNames"|"roleAdmins">>(
+        "/internal/discord/applications/role-details", {guildId:target.id, roles:result.roles});
+      if (details.roleNames) result={...result,roleNames:details.roleNames,roleAdmins:details.roleAdmins??{}};
+    } catch { /* Names are optional when the bot cannot see this server. */ }
+  }
+  if (typeof target.administrator === "boolean") result={...result,administrator:target.administrator};
   // Recheck consent, application status and access before persisting or exposing a result.
   await staffApplication(user,id);
   await prisma.$transaction(async tx=>{

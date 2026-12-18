@@ -7,7 +7,7 @@ export default async function Home() {
   const user = await getCurrentUser();
 
   if (user) {
-    redirect(canUseFeature(user.effectiveAccess, "dashboard") ? "/dashboard" : "/profile");
+    redirect(canUseFeature(user.effectiveAccess, "dashboard") ? "/memphis" : "/profile");
   }
   return <GuestLanding />;
 }

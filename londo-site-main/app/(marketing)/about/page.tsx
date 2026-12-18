@@ -35,7 +35,7 @@ export default async function AboutPage() {
           <p className="ld-about-lead">LONDO — государственная семья с большим составом, опытом лидерских сроков, медиа-партнерами и адекватными людьми.</p>
           <div className="ld-about-introActions">
             <a href={user ? "/apply" : "/api/auth/discord?next=/apply"} className="ld-about-primaryLink">Подать заявку <span aria-hidden="true">→</span></a>
-            {user ? <Link href={canUseFeature(user.effectiveAccess, "dashboard") ? "/dashboard" : "/profile"} className="ld-about-secondaryLink">Перейти в личный кабинет</Link> : <a href="/api/auth/discord?next=/about" className="ld-about-secondaryLink">Войти через Discord</a>}
+            {user ? <Link href={canUseFeature(user.effectiveAccess, "dashboard") ? "/memphis" : "/profile"} className="ld-about-secondaryLink">Перейти в личный кабинет</Link> : <a href="/api/auth/discord?next=/about" className="ld-about-secondaryLink">Войти через Discord</a>}
           </div>
           <div className="ld-about-facts" aria-label="LONDO в двух словах">
             <div><span>Формат</span><strong>Государственная семья</strong></div>

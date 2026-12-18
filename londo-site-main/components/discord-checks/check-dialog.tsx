@@ -135,7 +135,8 @@ export function CheckDialog({ applicationId, finalized }: { applicationId: strin
                   <div><h3>{guild.name}</h3><p>ID сервера · {guild.id}</p></div>
                   {guild.matched && <span className="ld-ui-matchBadge">В списке проверки</span>}
                 </div>
-                <p className="ld-ui-roleStatus" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
+                <p className="ld-ui-muted">Администратор сервера: {guild.administrator === undefined ? "неизвестно" : guild.administrator ? "да" : "нет"}</p>
+                <p className="ld-ui-roleStatus whitespace-pre-line" role="status">{loadingRoles.includes(guild.id) ? "Загружаем роли…" : roleMessage(guild)}</p>
                 <div className="ld-ui-guildFooter">
                   <button className="ld-ui-button" disabled={busy || finalized} onClick={() => void roles(guild.id)}>{loadingRoles.includes(guild.id) ? "Загрузка…" : "Показать роли"}</button>
                   <div className="ld-ui-roleMeta">

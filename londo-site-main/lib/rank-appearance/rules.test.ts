@@ -58,3 +58,11 @@ test("roster loads rank appearance once for 50 entries, with a shared role color
  const bundle=require(join(dir,"roster.cjs"));const rows=await bundle.getFamilyRoster("MEMPHIS");assert.equal(rows.length,50);assert.equal(bundle.count,1);assert.ok(rows.every((r:{rankColor:string})=>r.rankColor==="#F5B942"));
  }finally{rmSync(dir,{recursive:true,force:true});}})();
 });
+test("gradients accept exactly two hex stops and reject arbitrary CSS",()=>{
+ const role=FAMILY_RANKS[0].roleId;
+ assert.equal(getRankColor(role,{[role]:"#aabbcc,#ffdddd"}),"#AABBCC,#FFDDDD");
+ for(const bad of ["#FFFFFF,url(x)","#FFFFFF,#FFFFFF,#FFFFFF"])assert.equal(getRankColor(role,{[role]:bad}),DEFAULT_RANK_COLOR);
+});
+test("family rank catalog orders Elite above Legend above Main",()=>{
+ assert.deepEqual(FAMILY_RANKS.filter(r=>["MAIN","ELITE","LEGEND"].includes(r.key)).map(r=>r.key),["ELITE","LEGEND","MAIN"]);
+});

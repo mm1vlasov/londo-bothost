@@ -1,6 +1,6 @@
 import { prepareInterview, InterviewPreflightError, type Application } from "./applicationCall.js";
 export { applicationCallOverwrites } from "./applicationCall.js";
-import { applicationMembership, applicationMemberRoles } from "./applicationMembership.js";
+import { applicationMembership, applicationMemberRoles, roleDetails } from "./applicationMembership.js";
 import { readAccessMember } from "./accessSync.js";
 import { ApplicationNotifications } from "./notifications.js";
 import { factionRolesManager } from "./factionRoles.js";
@@ -278,6 +278,17 @@ export function startApplicationServer(guild: Guild, config: ApplicationConfig, 
     if (request.method !== "POST" && !(request.method === "GET" && (isGiveawayOptions || isShop))) { respond(405, { ok: false, code: "INVALID_REQUEST" }); return; }
     if (!equalSecret(request.headers["x-londo-bot-secret"] as string | undefined, secret)) { logInfo("[LONDO Bot] Internal API authorization: unauthorized."); respond(401, { ok: false, code: "UNAUTHORIZED" }); return; }
     logInfo("[LONDO Bot] Internal API authorization: authorized.");
+    if (pathname === "/internal/discord/applications/role-details") {
+      const body = await readJson(request) as {guildId?:unknown;roles?:unknown};
+      if (typeof body?.guildId !== "string" || !/^\d{17,20}$/.test(body.guildId) ||
+          !Array.isArray(body.roles) || body.roles.length > 250 ||
+          !body.roles.every(id=>typeof id==="string" && /^\d{17,20}$/.test(id))) {
+        respond(400,{code:"INVALID_INPUT"}); return;
+      }
+      const server = guild.client.guilds.cache.get(body.guildId);
+      respond(200, server ? roleDetails(server.roles.cache,body.roles) : {});
+      return;
+    }
     if (pathname === "/internal/discord/applications/member" || pathname === "/internal/discord/applications/member-roles") {
       try { const body = await readJson(request) as {discordId?:unknown};
         if (!body || typeof body.discordId !== "string" || !/^\d{17,20}$/.test(body.discordId)) { respond(400,{code:"INVALID_INPUT"}); return; }

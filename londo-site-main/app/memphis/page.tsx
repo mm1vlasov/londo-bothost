@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 export default async function MemphisPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/");
-  if (!canAccessFamilySpace(user, "MEMPHIS")) redirect("/dashboard");
+  if (!canAccessFamilySpace(user, "MEMPHIS")) redirect("/access-denied");
   const stats = await getFamilyRosterStats("MEMPHIS");
   return <FamilySpace user={user} family="MEMPHIS" applicationsHref="/applications/memphis" stats={stats} />;
 }

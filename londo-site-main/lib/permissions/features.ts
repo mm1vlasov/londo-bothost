@@ -21,7 +21,7 @@ export const FEATURE_NAVIGATION: readonly {feature:Feature;href:string;label:str
  {feature:"aboutLondo",href:"/about",label:"О LONDO"},
  {feature:"ownAccess",href:"/access",label:"Доступ"},
  {feature:"roulette",href:"/roulette",label:"Рулетка"},
- {feature:"dashboard",href:"/dashboard",label:"Панель рекрута"},
+ {feature:"dashboard",href:"/memphis",label:"Панель рекрута"},
  {feature:"giveaways",href:"/giveaways",label:"Розыгрыши"},
  {feature:"shopManage",href:"/shop",label:"Магазин"},
  {feature:"logs",href:"/logs?source=site",label:"Аудит сайта"},
@@ -66,6 +66,7 @@ export function isNavigationCurrent(href:string,path:string):boolean {
  if(target.pathname==="/logs"&&/^\/logs\/(audit|event)_/.test(current.pathname))return (target.searchParams.get("source")??"site")===(current.searchParams.get("source")??"site");
  const clean=path.split(/[?#]/)[0];
  const management=!!familySettingsTabForPath(clean);
+ if(href==="/memphis" && clean==="/dashboard")return true;
  if(href==="/access" && management)return false;
  if(href==="/roulette" && clean.startsWith("/roulette/admin"))return false;
  if(href==="/family-settings" && management)return true;
@@ -77,6 +78,7 @@ export function featureForPage(path:string):Feature|null {
  if(/^\/logs(?:\/|$)/.test(pathname))return pathname==="/logs"&&new URLSearchParams(query??"").get("source")==="discord"?"discordLogs":"logs";
   const p=path.split("?")[0];
  // The entry route participates in the existing staff-session PIN gate.
+ if(p==="/dashboard")return "dashboard";
  if(p==="/family-settings")return "accessManagement";
  if(/^\/roulette\/admin(?:\/|$)/.test(p))return "rouletteAdmin";
  return FEATURE_NAVIGATION.filter(i=>p===i.href||p.startsWith(i.href+"/")).sort((a,b)=>b.href.length-a.href.length)[0]?.feature??null;
