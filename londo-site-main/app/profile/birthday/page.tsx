@@ -1,3 +1,4 @@
+import { SaveBirthdayButton } from "./save-button";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -29,7 +30,7 @@ export default async function BirthdayPage({ searchParams }: Props) {
           <input id="birthday" name="birthday" type="date" defaultValue={current} min="1900-01-01" lang="ru-RU" autoComplete="bday" max={birthdayTodayIso()} required className="min-h-12 rounded-xl border border-white/15 bg-black/25 px-4 text-foreground [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
         </label>
         <p className="-mt-3 text-xs text-muted">Формат даты: ДД.ММ.ГГГГ. Можно выбрать день в календаре.</p>
-        <button type="submit" className="londo-button min-h-12 px-5">Сохранить дату</button>
+        <SaveBirthdayButton />
       </form>
     </section>
   </main></div>;

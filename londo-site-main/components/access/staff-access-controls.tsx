@@ -1,18 +1,19 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 export function StaffAccessAction({ action, label, requestId, userId }: { action: string; label: string; requestId?: string; userId?: string }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false), [message, setMessage] = useState("");
+  const [pending, beginRequest, endRequest] = useRequestLock(), [message, setMessage] = useState("");
   const [open, setOpen] = useState(false), [reason, setReason] = useState("");
   const needsConfirm = ["REJECT", "REVOKE", "RESET_PIN"].includes(action);
   async function submit() {
-    setPending(true); setMessage("");
+    if (!beginRequest()) return; setMessage("");
     try {
       const res = await fetch("/api/access", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, ...(requestId ? { requestId } : {}), ...(userId ? { userId } : {}), ...(action === "REJECT" ? { reason } : {}) }) });
       const result = await res.json(); setMessage(result.error || result.message);
       if (res.ok) { setOpen(false); router.refresh(); }
-    } catch { setMessage("Не удалось связаться с сервером."); } finally { setPending(false); }
+    } catch { setMessage("Не удалось связаться с сервером."); } finally { endRequest(); }
   }
   return <div className="inline-flex max-w-full flex-col items-start gap-2">
     <button className="londo-button-ghost min-h-10 px-4" disabled={pending} onClick={() => needsConfirm ? setOpen(!open) : void submit()}>{pending ? "Обработка…" : label}</button>
@@ -27,16 +28,16 @@ export function StaffAccessAction({ action, label, requestId, userId }: { action
 export function StaffPinForm({ setup, next }: { setup: boolean; next: string }) {
   const router = useRouter();
   const [pin, setPin] = useState(""), [confirmation, setConfirmation] = useState("");
-  const [pending, setPending] = useState(false), [error, setError] = useState("");
+  const [pending, beginRequest, endRequest] = useRequestLock(), [error, setError] = useState("");
   return <form className="mt-6 space-y-5" onSubmit={async event => {
-    event.preventDefault(); setPending(true); setError("");
+    event.preventDefault(); if (!beginRequest()) return; setError("");
     try {
       const result = await fetch("/api/access", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: setup ? "PIN_SETUP" : "PIN_VERIFY", pin, ...(setup ? { confirmation } : {}), next }) });
       const data = await result.json();
       setPin(""); setConfirmation("");
       if (!result.ok) { setError(data.error || "Не удалось подтвердить код."); return; }
       router.replace(data.next); router.refresh();
-    } catch { setError("Не удалось связаться с сервером."); } finally { setPending(false); }
+    } catch { setError("Не удалось связаться с сервером."); } finally { endRequest(); }
   }}>
     <label className="block text-sm">{setup ? "Новый защитный код" : "Введите защитный код"}<input autoFocus type="password" inputMode="numeric" autoComplete={setup ? "new-password" : "current-password"} pattern="[0-9]{4}" minLength={4} maxLength={4} required value={pin} onChange={e => setPin(e.target.value)} className="mt-2 block w-full rounded-xl border border-white/20 bg-black/30 px-4 py-3 text-center text-3xl tracking-[.5em]" /></label>
     {setup && <label className="block text-sm">Повторите код<input type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" minLength={4} maxLength={4} required value={confirmation} onChange={e => setConfirmation(e.target.value)} className="mt-2 block w-full rounded-xl border border-white/20 bg-black/30 px-4 py-3 text-center text-3xl tracking-[.5em]" /></label>}

@@ -31,7 +31,20 @@ export function FloatingReturn() {
       }
     }
 
-    const changes = new MutationObserver(sync);
+    // Avoid scanning and measuring the whole page for unrelated DOM updates.
+    const containsReturn = (node: Node) => node instanceof Element &&
+      (node.hasAttribute("data-return") || !!node.querySelector("[data-return]"));
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.attributeName === "data-return" || record.target === target ||
+            (record.attributeName === "disabled" && target && record.target.contains(target)) ||
+            Array.from(record.addedNodes).some(containsReturn) ||
+            Array.from(record.removedNodes).some(containsReturn)) {
+          sync();
+          break;
+        }
+      }
+    });
     changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "data-return"] });
     window.addEventListener("resize", sync);
     button.onclick = () => target?.click();

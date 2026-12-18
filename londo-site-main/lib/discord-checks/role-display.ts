@@ -4,12 +4,10 @@ export function roleMessage(g:GuildResult):string {
   if(!g.roles.length)return "Ролей нет.";
   const names:string[]=[];
   for(const id of g.roles){
-   const name=g.roleNames?.[id];
-   if(!name)continue;
+   const name=g.roleNames?.[id]?.trim() || "ID роли: "+id;
    const admin=g.roleAdmins?.[id];
    names.push(name+" · Администратор: "+(admin===true?"да":admin===false?"нет":"неизвестно"));
   }
-  if(names.length<g.roles.length)names.push("Названия и права недоступны для ролей: "+(g.roles.length-names.length));
   return names.join("\n");
  }
  switch(g.roleStatus){

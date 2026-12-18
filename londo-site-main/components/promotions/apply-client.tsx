@@ -1,4 +1,5 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Badge, Field, Section, type Family, type Rank } from "./ui";
@@ -22,7 +23,7 @@ export function PromotionApplyClient() {
   const [rankId, setRankId] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, beginRequest, endRequest] = useRequestLock();
   const [loading, setLoading] = useState(true);
 
   const applyCatalog = useCallback((data: Catalog) => {
@@ -55,7 +56,7 @@ export function PromotionApplyClient() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!family || !rank) return;
-    setBusy(true); setMessage(null);
+    if (!beginRequest("save")) return; setMessage(null);
     try {
       const response = await fetch("/api/promotions/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ family, rankId, version: rank.version, answers }) });
       const body = await response.json();
@@ -63,7 +64,7 @@ export function PromotionApplyClient() {
       setMessage({ text: "Заявка отправлена на рассмотрение. Результат придёт в личные сообщения Discord.", error: false });
       setRankId(""); setAnswers({}); applyCatalog(await fetchCatalog());
     } catch (error) { setMessage({ text: error instanceof Error ? error.message : "Не удалось отправить заявку.", error: true }); }
-    finally { setBusy(false); }
+    finally { endRequest(); }
   }
 
   return <div className="ld-promotions-root" aria-busy={busy || loading}>
