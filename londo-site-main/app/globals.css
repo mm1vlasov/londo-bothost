@@ -2374,7 +2374,7 @@ body:has(.roulette-page) { min-width:0; }
   .londo-card, .londo-ui-surface, .ld-dashboard-familyLink, .ld-ui-signInPanel,
   .ld-promotions-card, .ld-promotions-rankCard, .ld-promotions-section, .ld-promotions-stat,
   .ld-ui-applicationCard, .ld-ui-guildCard, .ld-ui-candidateCard,
-  .ld-profile-panel, .ld-profile-view-profile, .ld-profile-view-compact, .ld-profile-editor,
+  .ld-profile-panel, .ld-profile-view-profile, .ld-profile-view-compact,
   .roulette-controls, .roulette-history, .roulette-last,
   :where(article,section,aside,div,a)[class*="rounded-"][class*="border"]:is([class*="bg-white/"],[class*="bg-[#1"],[class*="bg-[#0"]):not([class*="rounded-full"])
 ) {

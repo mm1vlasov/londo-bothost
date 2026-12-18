@@ -14,7 +14,7 @@ export async function saveBirthday(formData: FormData): Promise<void> {
   if (!birthday) redirect(`/profile/birthday?error=invalid&next=${encodeURIComponent(next)}`);
 
   await prisma.user.updateMany({
-    where: { id: user.id, birthdayYear: null },
+    where: { id: user.id },
     data: { birthdayMonth: birthday.month, birthdayDay: birthday.day, birthdayYear: birthday.year },
   });
   redirect(next);

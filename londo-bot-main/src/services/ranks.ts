@@ -22,7 +22,7 @@ export function resolveFamilyRank(member: GuildMember, family: Family): Resolved
   });
   const rank = matching.sort((left, right) => right.priority - left.priority || scopedRanks.indexOf(left) - scopedRanks.indexOf(right))[0];
 
-  if (!rank || (rank.priority < 7 && rank.key !== "LEGEND" && rank.key !== "ELITE")) { const promotion = resolvePromotionRank(id => member.roles.cache.has(id), family); if (promotion) return promotion; }
+  if (!rank || (rank.priority < 6)) { const promotion = resolvePromotionRank(id => member.roles.cache.has(id), family); if (promotion) return promotion; }
   if (!rank) return null;
   const chief = matching.find(item => item.key === "MEMPHIS_CUR_RECRUIT");
   const label = chief && rank !== chief ? rank.label + " · " + chief.label : rank.label;

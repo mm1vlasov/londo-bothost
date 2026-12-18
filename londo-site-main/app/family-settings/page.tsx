@@ -51,7 +51,7 @@ export default async function Page() {
     <div className="londo-page min-h-screen">
       <Header user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-        <Link data-return="page" href="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-foreground">
+        <Link data-return="page" href="/memphis" className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-foreground">
           <span aria-hidden="true">←</span> Панель рекрута
         </Link>
         <div className="mt-8 max-w-3xl">

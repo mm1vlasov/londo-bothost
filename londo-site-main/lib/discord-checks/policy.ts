@@ -1,7 +1,7 @@
 export const CHECK_SCOPES = "identify guilds guilds.members.read";
 export const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 export function londoGuildId(): string { return process.env.DISCORD_GUILD_ID?.trim() ?? ""; }
-export type GuildResult = { id: string; name: string; icon: string | null; roles: string[] | null; roleStatus: "NOT_CHECKED" | "AVAILABLE" | "UNAVAILABLE" | "MISSING_SCOPE" | "API_ERROR" | "RATE_LIMITED" | "RECONSENT_REQUIRED"; roleHttpStatus?: number; roleErrorCode?: number; roleSource?: "OAUTH" | "BOT"; roleCheckedAt?: string; roleRetryAt?: string; roleNames?: Record<string,string> };
+export type GuildResult = { id: string; name: string; icon: string | null; roles: string[] | null; roleStatus: "NOT_CHECKED" | "AVAILABLE" | "UNAVAILABLE" | "MISSING_SCOPE" | "API_ERROR" | "RATE_LIMITED" | "RECONSENT_REQUIRED"; roleHttpStatus?: number; roleErrorCode?: number; roleSource?: "OAUTH" | "BOT"; roleCheckedAt?: string; roleRetryAt?: string; roleNames?: Record<string,string>; roleAdmins?: Record<string,boolean>; administrator?: boolean };
 export function matchGuilds(guilds: GuildResult[], watchlist: { guildId: string; enabled: boolean }[]) {
   const ids = new Set(watchlist.filter(row => row.enabled).map(row => row.guildId));
   return guilds.map(guild => ({ ...guild, matched: ids.has(guild.id) })).sort((a,b) => Number(b.matched)-Number(a.matched) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
@@ -34,6 +34,6 @@ export function watchlistRoleBatch<T extends GuildResult & { matched: boolean }>
 
 export function visibleRoles(row:GuildResult,now=Date.now()):GuildResult {
  if(hasFreshRoles(row,now))return row;
- if(row.roleStatus==="AVAILABLE"||!row.roleCheckedAt)return {id:row.id,name:row.name,icon:row.icon,roles:null,roleStatus:"NOT_CHECKED",...(row.roleCheckedAt?{roleCheckedAt:row.roleCheckedAt}:{})};
+ if(row.roleStatus==="AVAILABLE"||!row.roleCheckedAt)return {id:row.id,name:row.name,icon:row.icon,administrator:row.administrator,roles:null,roleStatus:"NOT_CHECKED",...(row.roleCheckedAt?{roleCheckedAt:row.roleCheckedAt}:{})};
  return {...row,roles:null};
 }

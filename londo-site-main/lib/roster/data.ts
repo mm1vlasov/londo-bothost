@@ -9,7 +9,7 @@ import { formatBirthdayLabel } from "@/lib/profile/birthday";
 import { rosterIdentity } from "./profile-identity";
 
 export type RosterEntry = { rankRoleId?:string|null; rankColor?:string; afkUntil?: string | null; balance: string | null; birthday: string | null; discordDisplayName: string; discordUserId: string; profileId: string; gameNickname: string | null; rankDisplayName: string | null; rankPriority: number | null; staticId: string | null; totalVoiceSeconds: bigint | null; username: string };
-const rankPriorityByRoleId = new Map(FAMILY_RANKS.map(rank => [rank.roleId, rank.priority]));
+const rankPriorityByRoleId = new Map(FAMILY_RANKS.map(rank => [rank.roleId, rank.key === "ELITE" ? 6.2 : rank.key === "LEGEND" ? 6.1 : rank.priority]));
 
 /** Reads the current bot-synchronized roster, highest configured rank first. */
 export async function getFamilyRoster(family: Family, viewer?: {discordId: string; effectiveAccess: EffectiveAccess}): Promise<RosterEntry[]> {
@@ -33,7 +33,7 @@ export async function getFamilyRoster(family: Family, viewer?: {discordId: strin
     const own = viewer?.discordId === row.discordUserId;
     const identity = rosterIdentity(row.identity, privacy);
     const visibleBalance = own || privacy?.showCoins || (viewer && canUseFeature(viewer.effectiveAccess, "economy"));
-    return { rankRoleId: row.rankRoleId, rankColor: getRankColor(row.rankRoleId, colors), afkUntil: afkById.get(row.discordUserId) ?? null, balance: visibleBalance ? profile?.balance.toString() ?? "0" : null, birthday: own || privacy?.showBirthday ? formatBirthdayLabel(user?.birthdayMonth, user?.birthdayDay, user?.birthdayYear) : null, discordDisplayName: row.identity.displayName, discordUserId: row.discordUserId, profileId: user?.id ?? row.discordUserId, gameNickname: own || privacy?.showGameNickname !== false ? identity.gameNickname : null, rankDisplayName: row.rankDisplayName, rankPriority: row.rankPriority ?? rankPriorityByRoleId.get(row.rankRoleId ?? "") ?? null, staticId: own || privacy?.showStaticId ? identity.staticId : null, totalVoiceSeconds: own || privacy?.showVoiceTime ? profile?.totalVoiceSeconds ?? BigInt(0) : null, username: row.identity.username };
+    return { rankRoleId: row.rankRoleId, rankColor: getRankColor(row.rankRoleId, colors), afkUntil: afkById.get(row.discordUserId) ?? null, balance: visibleBalance ? profile?.balance.toString() ?? "0" : null, birthday: own || privacy?.showBirthday ? formatBirthdayLabel(user?.birthdayMonth, user?.birthdayDay, user?.birthdayYear) : null, discordDisplayName: row.identity.displayName, discordUserId: row.discordUserId, profileId: user?.id ?? row.discordUserId, gameNickname: own || privacy?.showGameNickname !== false ? identity.gameNickname : null, rankDisplayName: row.rankDisplayName, rankPriority: rankPriorityByRoleId.get(row.rankRoleId ?? "") ?? row.rankPriority ?? null, staticId: own || privacy?.showStaticId ? identity.staticId : null, totalVoiceSeconds: own || privacy?.showVoiceTime ? profile?.totalVoiceSeconds ?? BigInt(0) : null, username: row.identity.username };
   }).sort((left, right) => (right.rankPriority ?? -1) - (left.rankPriority ?? -1) || (left.gameNickname ?? left.discordDisplayName).localeCompare(right.gameNickname ?? right.discordDisplayName, "ru"));
 }
 

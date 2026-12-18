@@ -2,7 +2,7 @@ import {canUseFeature} from "../permissions/features";
 export const DEFAULT_RANK_COLOR="#E5E7EB";
 export type RankColors=Record<string,string>;
 export function canManageRankColors(user:{effectiveAccess:string;status:string}|null){return user?.status==="ACTIVE"&&canUseFeature(user.effectiveAccess,"rankColors");}
-export function normalizeRankColor(value:unknown){if(typeof value!=="string"||!/^#[0-9a-fA-F]{6}$/.test(value))throw Error("Цвет должен быть в формате #RRGGBB.");return value.toUpperCase();}
+export function normalizeRankColor(value:unknown){if(typeof value!=="string"||!/^#[0-9a-fA-F]{6}(?:,#[0-9a-fA-F]{6})?$/.test(value))throw Error("Укажите один или два цвета в формате #RRGGBB.");return value.toUpperCase();}
 export function getRankColor(roleId:string|null|undefined,colors:RankColors={}){if(!roleId)return DEFAULT_RANK_COLOR;try{return normalizeRankColor(colors[roleId]);}catch{return DEFAULT_RANK_COLOR;}}
 export function validateRankColors(body:unknown,ranks:readonly {roleId:string}[]):RankColors {
  if(!body||typeof body!=="object"||Array.isArray(body))throw Error("Некорректные цвета рангов.");

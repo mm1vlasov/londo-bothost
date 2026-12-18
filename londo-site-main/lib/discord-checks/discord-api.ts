@@ -24,7 +24,9 @@ export async function readGuilds(token:string,scopes:string,transport:typeof fet
  for(let page=0;page<5;page++){
   const payload=await discordGet(`/users/@me/guilds?limit=200${after?`&after=${after}`:""}`,token,transport);
   if(!Array.isArray(payload))throw new CheckError("UNAVAILABLE");
-  for(const row of payload){if(!row||typeof row.id!=="string"||!/^\d{17,20}$/.test(row.id)||typeof row.name!=="string")throw new CheckError("UNAVAILABLE");rows.push({id:row.id,name:row.name,icon:typeof row.icon==="string"&&/^[a-zA-Z0-9_]+$/.test(row.icon)?`https://cdn.discordapp.com/icons/${row.id}/${row.icon}.png`:null,roles:null,roleStatus:"NOT_CHECKED"});}
+  for(const row of payload){if(!row||typeof row.id!=="string"||!/^\d{17,20}$/.test(row.id)||typeof row.name!=="string")throw new CheckError("UNAVAILABLE");const administrator = row.owner === true || (typeof row.permissions === "string" && /^\d{1,32}$/.test(row.permissions)
+    ? (BigInt(row.permissions) & BigInt(8)) !== BigInt(0) : undefined);
+   rows.push({administrator,id:row.id,name:row.name,icon:typeof row.icon==="string"&&/^[a-zA-Z0-9_]+$/.test(row.icon)?`https://cdn.discordapp.com/icons/${row.id}/${row.icon}.png`:null,roles:null,roleStatus:"NOT_CHECKED"});}
   if(payload.length<200)break;
   const next=payload.at(-1)?.id;if(next===after||page===4)throw new CheckError("INCOMPLETE_GUILDS");after=next;
  }

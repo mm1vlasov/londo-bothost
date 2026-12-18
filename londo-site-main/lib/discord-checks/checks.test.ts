@@ -35,3 +35,9 @@ test("Discord unavailable, revoked token and rate limit never produce empty guil
 test("refresh token uses official grant and handles revocation",async()=>{
  let body="";const r=await tokenRequest({grant_type:"refresh_token",refresh_token:"test"},async(_,options)=>{body=String(options?.body);return Response.json({access_token:"new",refresh_token:"rotated",scope:"guilds",expires_in:3600});});assert.match(body,/grant_type=refresh_token/);assert.equal(r.refresh_token,"rotated");await assert.rejects(tokenRequest({grant_type:"refresh_token",refresh_token:"old"},async()=>new Response("{}",{status:400})));
 });
+test("administrator flag honors owner, permission bit and missing data",async()=>{
+ const rows=await readGuilds("test","guilds",async()=>Response.json(
+  [{owner:true},{permissions:"9007199254741000"},{permissions:"16"},{}].map((data,i)=>({id:String(BigInt(gid)+BigInt(i)),name:"Server",...data}))
+ ));
+ assert.deepEqual(rows.map(row=>row.administrator),[true,true,false,undefined]);
+});
