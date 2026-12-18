@@ -8,7 +8,7 @@ const id=process.env.DISCORD_GUILD_ID!;
 const row:GuildResult={id,name:"Test",icon:null,roles:null,roleStatus:"NOT_CHECKED"};
 test("on-demand member request uses Bearer and preserves IDs and genuine empty roles",async()=>{
  for(const roles of [[],[id]]){const result=await readMemberRoles(row,"test-token","guilds guilds.members.read",new RoleQueue(),async(input,init)=>{
- assert.equal((init?.headers as Record<string,string>).authorization,"Bearer test-token");assert.match(String(input),/users\/@me\/guilds\/\d+\/member$/);return Response.json({roles});});assert.deepEqual(result.roles,roles);assert.match(roleMessage(result),roles.length?/Названия и права недоступны/:/Ролей нет/);}
+ assert.equal((init?.headers as Record<string,string>).authorization,"Bearer test-token");assert.match(String(input),/users\/@me\/guilds\/\d+\/member$/);return Response.json({roles});});assert.deepEqual(result.roles,roles);assert.match(roleMessage(result),roles.length?/ID роли:/:/Ролей нет/);}
 });
 test("missing member scope makes no request and asks for consent",async()=>{let calls=0;const result=await readMemberRoles(row,"test","guilds",new RoleQueue(),async()=>{calls++;return Response.json({});});assert.equal(calls,0);assert.equal(result.roleStatus,"MISSING_SCOPE");});
 test("HTTP errors retain distinct states and no empty roles",async()=>{
@@ -60,8 +60,10 @@ test("watchlist batches respect cache expiry, Discord retry times and disabled m
   assert.equal(expired.roles, null);
   assert.deepEqual(watchlistRoleBatch([expired, fresh], now + ROLE_CACHE_MS).map(g => g.id), ["new", "cached"]);
 });
-test("role labels distinguish admin rights without exposing raw role IDs",()=>{
+test("role labels use IDs only for roles without a name",()=>{
  const roles={...row,roles:[id],roleNames:{[id]:"Moderator"}};
  for(const admin of [true,false]) assert.equal(roleMessage({...roles,roleAdmins:{[id]:admin}}),"Moderator · Администратор: "+(admin?"да":"нет"));
- assert.ok(!roleMessage({...row,roles:[id]}).includes(id));
+ const missing="987654321098765432";
+ assert.equal(roleMessage({...roles,roles:[id,missing],roleAdmins:{[missing]:false}}),
+   "Moderator · Администратор: неизвестно\nID роли: "+missing+" · Администратор: нет");
 });

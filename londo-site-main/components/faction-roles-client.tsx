@@ -1,4 +1,5 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import { useEffect, useState } from "react";
 import { Field } from "./promotions/ui";
 
@@ -7,11 +8,11 @@ type Panel={title:string;description:string;channelId:string|null;messageId:stri
 type Options={blocked?:{id:string;name:string;reason:string}[];channels:{id:string;name:string}[];roles:{id:string;name:string}[]};
 async function api(path="",body?:object){const response=await fetch("/api/faction-roles"+path,{method:body?"POST":"GET",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});const data=await response.json();if(!response.ok)throw Error(data.error||"Не удалось выполнить запрос.");return data;}
 export function FactionRolesClient(){
- const [panel,setPanel]=useState<Panel|null>(null),[options,setOptions]=useState<Options>({channels:[],roles:[]}),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[dirty,setDirty]=useState(false);
+ const [panel,setPanel]=useState<Panel|null>(null),[options,setOptions]=useState<Options>({channels:[],roles:[]}),[busy, beginRequest, endRequest] = useRequestLock(),[error,setError]=useState(""),[notice,setNotice]=useState(""),[dirty,setDirty]=useState(false);
  useEffect(()=>{let active=true;Promise.all([api(),api("?mode=options")]).then(([p,o])=>{if(active){setPanel(p);setOptions(o);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[]);
  function change(p:Panel){setPanel(p);setDirty(true);setNotice("");}
  function changeButton(id:string,patch:Partial<Button>){if(panel)change({...panel,buttons:panel.buttons.map(b=>b.id===id?{...b,...patch}:b)});}
- async function run(operation:string){setBusy(true);setError("");setNotice("");try{let current=panel;if(current&&operation!=="save"&&dirty){const saved=await api("",{operation:"save",value:current});current=saved.panel;setPanel(current);setDirty(false);}const result=await api("",{operation,value:current});setPanel(result.panel);setDirty(false);setNotice(result.warning||(operation==="save"?"Настройки сохранены.":"Панель опубликована и обновлена."));}catch(e){setError(e instanceof Error?e.message:"Ошибка запроса.");}finally{setBusy(false);}}
+ async function run(operation:string){if (!beginRequest(operation)) return;setError("");setNotice("");try{let current=panel;if(current&&operation!=="save"&&dirty){const saved=await api("",{operation:"save",value:current});current=saved.panel;setPanel(current);setDirty(false);}const result=await api("",{operation,value:current});setPanel(result.panel);setDirty(false);setNotice(result.warning||(operation==="save"?"Настройки сохранены.":"Панель опубликована и обновлена."));}catch(e){setError(e instanceof Error?e.message:"Ошибка запроса.");}finally{endRequest();}}
  return <div className="ld-promotions-root" aria-busy={busy}><header className="londo-admin-heading"><p className="londo-admin-eyebrow">Панель администратора · Discord</p><h1 className="londo-admin-title">Роли фракций</h1><p className="londo-admin-description">Настройте публикацию панели, привяжите Discord-роли и выберите, какие фракции участники смогут включать самостоятельно.</p></header>
  {error&&<div role="alert" className="ld-promotions-notice" data-tone="error">{error}</div>}{notice&&<p role="status" className="my-4 rounded-2xl border border-accent/25 bg-accent/5 p-4 text-sm">{notice}</p>}
  {!panel?<p className="py-8 text-muted">{error?"Обновите страницу после подключения bot.":"Загрузка настроек…"}</p>:<div className="grid min-w-0 grid-cols-1 gap-6">

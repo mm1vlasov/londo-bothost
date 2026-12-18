@@ -1,4 +1,5 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { applyRequest } from "./client";
 
@@ -11,7 +12,7 @@ export function Watchlist() {
   const [rows, setRows] = useState<Entry[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState<WatchlistValue>(empty);
-  const [busy, setBusy] = useState(false);
+  const [busy, beginRequest, endRequest] = useRequestLock();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -47,7 +48,7 @@ export function Watchlist() {
   }, []);
 
   async function run(body: object, successMessage: string) {
-    setBusy(true);
+    if (!beginRequest()) return;
     setError("");
     setNotice("");
     try {
@@ -61,7 +62,7 @@ export function Watchlist() {
       const report = dialog.current?.open ? setFormError : setError;
       report(e instanceof Error ? e.message : "Не удалось выполнить операцию. Повторите попытку.");
     } finally {
-      setBusy(false);
+      endRequest();
     }
   }
 
