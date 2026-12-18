@@ -6,7 +6,7 @@ import {assertPromotionRoleAllowed,filterPromotionRoles,isPromotionRoleAllowed,p
 const memphis=promotionRoleAllowlist("MEMPHIS").map(role=>role.roleId);
 const unavailableRole="legacy-family-role";
 test("promotion role allowlist uses configured IDs and the established order",()=>{
- assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.roleId),memphis);assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.order),[2,3,4,5,6,8]);for(const id of memphis)assert.doesNotThrow(()=>assertPromotionRoleAllowed("MEMPHIS",id));
+ assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.roleId),memphis);assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.order),[2,3,4,5,6,8,9,10]);for(const id of memphis)assert.doesNotThrow(()=>assertPromotionRoleAllowed("MEMPHIS",id));
 });
 test("arbitrary IDs, other-family Recruit, Newbie and senior roles are denied",()=>{
  const denied=[FAMILY_RANKS.find(rank=>rank.key==="NEWBIE")!.roleId,FAMILY_RANKS.find(rank=>rank.key==="OWNER")!.roleId,...FAMILY_RANKS.filter(rank=>rank.priority>=7&&rank.key!=="MEMPHIS_RECRUIT").map(rank=>rank.roleId),"800000000000000001","Main",null,unavailableRole];

@@ -14,6 +14,8 @@ const variables = [
   "YOUNG_LONDO_ROLE_ID",
   "BABY_LONDO_ROLE_ID",
   "NEWBIE_ROLE_ID",
+  "LEGEND_ROLE_ID",
+  "ELITE_ROLE_ID",
 ];
 
 variables.forEach((name, index) => { process.env[name] = snowflake(index + 1); });

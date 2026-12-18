@@ -25,8 +25,10 @@ function Wheel({ prizes, rotation, duration, spinning }: { prizes: WheelPrize[];
     </g>; })}
   </svg><div className="roulette-hub" aria-hidden="true"><span>L</span><small>LONDO</small></div></div>;
 }
+function outcome(spin: Spin) { return spin.prizeType === "NOTHING" ? "Без выигрыша" : statusLabel[spin.status] || spin.status; }
+
 export function History({ spins }: { spins: Spin[] }) {
-  return <div className="roulette-history">{spins.length ? spins.map(s => <article key={s.id} className="roulette-history-row"><div><strong>{s.prizeName}</strong><p className="text-sm text-muted">{new Date(s.createdAt).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })} (МСК) · {s.spinType === "FREE" ? "Бесплатное" : `${coins(s.pricePaid)} 🪙`}</p></div><span className="roulette-status">{statusLabel[s.status] || s.status}</span></article>) : <p className="text-muted">Здесь появятся ваши выигрыши.</p>}</div>;
+  return <div className="roulette-history">{spins.length ? spins.map(s => <article key={s.id} className="roulette-history-row"><div><strong>{s.prizeName}</strong><p className="text-sm text-muted">{new Date(s.createdAt).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })} (МСК) · {s.spinType === "FREE" ? "Бесплатное" : `${coins(s.pricePaid)} 🪙`}</p></div><span className="roulette-status">{outcome(s)}</span></article>) : <p className="text-muted">Здесь появятся ваши выигрыши.</p>}</div>;
 }
 export function RoulettePlayer({ initial }: { initial: State }) {
   const [state,setState] = useState(initial), [wheel,setWheel] = useState(initial.prizes);
@@ -75,10 +77,10 @@ export function RoulettePlayer({ initial }: { initial: State }) {
       {remaining > 0 && <p className="roulette-cooldown">Следующее бесплатное вращение через <strong>{countdown}</strong></p>}
       <button disabled={busy || unavailable || !!pending} className="londo-button-ghost roulette-spin-button" onClick={()=>void start("PAID")}>Крутить за {coins(state.settings.paidSpinPrice)} 🪙</button>
       {error && <p role="alert" className="text-accent-soft">{error}</p>}{!busy && pending && <button className="londo-button-ghost px-4 py-3" onClick={()=>void start(pending!.spinType)}>Повторить запрос</button>}
-      <div className="roulette-last"><span className="text-xs text-muted">ПОСЛЕДНИЙ ВЫИГРЫШ</span><strong>{state.history[0]?.prizeName || "Первый приз ещё впереди"}</strong>{state.history[0] && <span className="text-sm text-muted">{statusLabel[state.history[0].status]}</span>}</div>
+      <div className="roulette-last"><span className="text-xs text-muted">ПОСЛЕДНЕЕ ВРАЩЕНИЕ</span><strong>{state.history[0]?.prizeName || "Вращений пока нет"}</strong>{state.history[0] && <span className="text-sm text-muted">{outcome(state.history[0])}</span>}</div>
     </div></section>
     <section className="mt-10"><h2 className="text-2xl font-semibold">На колесе</h2><div className="roulette-prize-list">{state.prizes.map((p,i)=><span key={p.id}><b>{String(i+1).padStart(2,"0")}</b> {p.name}</span>)}</div></section>
-    <section className="mt-10"><h2 className="mb-5 text-2xl font-semibold">Последние выигрыши</h2><History spins={state.history}/></section>
-    <dialog ref={dialog} className="roulette-result" onClose={()=>setResult(null)} aria-labelledby="roulette-result-title">{result && <><p className="londo-eyebrow">{result.prizeType === "NOTHING" ? "Вращение завершено" : "Поздравляем!"}</p><h2 id="roulette-result-title">{result.prizeName}</h2>{result.prizeType === "COINS" && <p className="text-3xl text-accent">+{coins(result.coinAmount || "0")} 🪙</p>}<p>{result.deliveryNote || statusLabel[result.status]}</p>{result.manualText && <p className="whitespace-pre-wrap">{result.manualText}</p>}<button autoFocus className="londo-button mt-6 px-8 py-3" onClick={()=>dialog.current?.close()}>Отлично</button></>}</dialog>
+    <section className="mt-10"><h2 className="mb-5 text-2xl font-semibold">История вращений</h2><History spins={state.history}/></section>
+    <dialog ref={dialog} className="roulette-result" onClose={()=>setResult(null)} aria-labelledby="roulette-result-title">{result && <><p className="londo-eyebrow">{result.prizeType === "NOTHING" ? "Вращение завершено" : "Поздравляем!"}</p><h2 id="roulette-result-title">{result.prizeName}</h2>{result.prizeType === "COINS" && <p className="text-3xl text-accent">+{coins(result.coinAmount || "0")} 🪙</p>}<p>{result.prizeType === "NOTHING" ? outcome(result) : result.deliveryNote || outcome(result)}</p>{result.manualText && <p className="whitespace-pre-wrap">{result.manualText}</p>}<button autoFocus className="londo-button mt-6 px-8 py-3" onClick={()=>dialog.current?.close()}>Закрыть</button></>}</dialog>
   </>;
 }

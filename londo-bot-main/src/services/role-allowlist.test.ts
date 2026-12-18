@@ -6,7 +6,7 @@ import {assertPromotionRoleAllowed,filterPromotionRoles,isPromotionRoleAllowed,p
 const memphis=promotionRoleAllowlist("MEMPHIS").map(role=>role.roleId);
 test("Memphis promotion allowlist uses configured IDs and the expected order",()=>{
  assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.roleId),memphis);
- assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.order),[2,3,4,5,6,8]);
+ assert.deepEqual(promotionRoleAllowlist("MEMPHIS").map(r=>r.order),[2,3,4,5,6,8,9,10]);
  for(const id of memphis)assert.doesNotThrow(()=>assertPromotionRoleAllowed("MEMPHIS",id));
  assert.deepEqual(promotionRoleAllowlist("PHOENIX"),[]);
 });

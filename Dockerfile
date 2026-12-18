@@ -18,5 +18,6 @@ FROM base AS runtime
 COPY --from=build --chown=node:node /opt/runtime/ ./
 USER node
 ENV NODE_ENV=production LONDO_SITE_HOST=0.0.0.0
+ENV LEGEND_ROLE_ID=1439931894593617940 ELITE_ROLE_ID=1582856035088076961
 EXPOSE 3000
 CMD ["node", "main.mjs"]

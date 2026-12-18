@@ -24,7 +24,19 @@ export class FactionRolesManager {
  constructor(private guild:Guild,private config:SiteLogConfig){}
  async request<T>(body:object):Promise<T>{const response=await fetch(new URL("/api/internal/faction-roles",this.config.siteUrl),{method:"POST",headers:{"content-type":"application/json","x-londo-bot-secret":this.config.apiSecret},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error("Настройки фракции изменились или сайт недоступен.");return response.json() as Promise<T>;}
  async catalog(){return this.request<FactionPanel>({operation:"CATALOG"});}
- async options(){return new ShopManager(this.guild,this.config).options("FACTION");}
+ async options(){
+  const options = await new ShopManager(this.guild,this.config).options("FACTION");
+  const me = this.guild.members.me;
+  const available = new Set(options.roles.map(role => role.id));
+  const blocked = this.guild.roles.cache.filter(role => !available.has(role.id)).map(role => ({
+   id: role.id, name: role.name,
+   reason: !me?.permissions.has(PermissionFlagsBits.ManageRoles) ? "Боту нужно право «Управлять ролями»."
+    : role.managed ? "Этой ролью управляет интеграция."
+    : role.comparePositionTo(me.roles.highest) >= 0 ? "Переместите роль бота выше этой роли в настройках Discord."
+    : "Эту роль нельзя выдавать самостоятельно."
+  }));
+  return {...options, blocked};
+ }
  private async serial<T>(key:string,fn:()=>Promise<T>){const next=(this.locks.get(key)??Promise.resolve()).catch(()=>undefined).then(fn);this.locks.set(key,next);try{return await next;}finally{if(this.locks.get(key)===next)this.locks.delete(key);}}
  async publish(actorDiscordId:string){return this.serial("panel",async()=>{
   const panel=await this.catalog();if(!panel.channelId)throw Error("Выберите канал панели.");

@@ -20,8 +20,11 @@ export function resolveFamilyRank(member: GuildMember, family: Family): Resolved
     );
     return named.length ? named : scopedRanks.filter((rank) => rank.roleId === roleId);
   });
-  const rank = matching.sort((left, right) => right.priority - left.priority)[0];
+  const rank = matching.sort((left, right) => right.priority - left.priority || scopedRanks.indexOf(left) - scopedRanks.indexOf(right))[0];
 
-  if (!rank || rank.priority < 7) { const promotion = resolvePromotionRank(id => member.roles.cache.has(id), family); if (promotion) return promotion; }
-  return rank ? { key: rank.key, label: rank.label, priority: rank.priority, roleId: rank.roleId } : null;
+  if (!rank || (rank.priority < 7 && rank.key !== "LEGEND" && rank.key !== "ELITE")) { const promotion = resolvePromotionRank(id => member.roles.cache.has(id), family); if (promotion) return promotion; }
+  if (!rank) return null;
+  const chief = matching.find(item => item.key === "MEMPHIS_CUR_RECRUIT");
+  const label = chief && rank !== chief ? rank.label + " · " + chief.label : rank.label;
+  return { key: rank.key, label, priority: rank.priority, roleId: rank.roleId };
 }

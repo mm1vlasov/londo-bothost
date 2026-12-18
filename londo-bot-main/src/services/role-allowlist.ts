@@ -7,6 +7,8 @@ const shared = [
   ["LONDO", 4],
   ["LONDEST_LONDO", 6],
   ["MAIN", 8],
+  ["ELITE", 9],
+  ["LEGEND", 10],
 ] as const;
 
 function rankId(key: typeof shared[number][0]): string {
