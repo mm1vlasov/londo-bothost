@@ -174,7 +174,6 @@ body {
 @keyframes server-art-drift { from { translate:0 0; } to { translate:0 -13px; } }
 @keyframes londo-float { 50% { transform: translateY(-8px); } }
 @keyframes londo-reveal { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-@keyframes londo-page-enter { from { opacity:0; transform:translate3d(0,6px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
 @keyframes londo-section-enter { from { opacity:0; transform:translate3d(0,8px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
 @keyframes londo-popover-enter { from { opacity:0; transform:translate3d(0,-4px,0) scale(.99); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
 @keyframes londo-dialog-enter { from { opacity:0; transform:translate3d(0,8px,0) scale(.985); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
@@ -196,7 +195,6 @@ body {
 }
 .londo-site-content { position:relative; z-index:1; min-width:0; }
 @media (prefers-reduced-motion: no-preference) {
-  .londo-site-theme .londo-site-content main { animation:londo-page-enter .42s var(--londo-motion-ease) both; }
   .londo-site-theme :is(a,button,[role="button"],summary) { transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,filter 180ms ease,transform 180ms var(--londo-motion-ease); }
   .londo-site-theme :is(dialog[open],[role="dialog"]) { animation:londo-dialog-enter 200ms var(--londo-motion-ease) both; }
   .londo-site-theme :is(#profile-menu,#mobile-nav) { animation:londo-popover-enter 170ms var(--londo-motion-ease) both; transform-origin:top right; }
@@ -1308,11 +1306,8 @@ body:has(.roulette-page) { min-width:0; }
   .ld-ui-pageIntro,
   .ld-ui-accountStrip,
   .ld-ui-flowLayout,
-  .ld-ui-applicationsSection { animation: ui-apply-enter 650ms cubic-bezier(.2, .8, .2, 1) both; }
-  .ld-ui-accountStrip { animation-delay: 80ms; }
-  .ld-ui-flowLayout { animation-delay: 130ms; }
-  .ld-ui-applicationsSection { animation-delay: 180ms; }
-  .ld-ui-stepPanel { animation: ui-apply-step-enter 380ms cubic-bezier(.2, .8, .2, 1) both; }
+  .ld-ui-applicationsSection { animation: ui-apply-enter 180ms cubic-bezier(.2, .8, .2, 1) both; }
+  .ld-ui-stepPanel { animation: ui-apply-step-enter 160ms cubic-bezier(.2, .8, .2, 1) both; }
   .ld-ui-stepList .ld-ui-stepItem { animation: ui-apply-enter 360ms ease-out both; }
   .ld-ui-stepList .ld-ui-stepItem:nth-child(2) { animation-delay: 35ms; }
   .ld-ui-stepList .ld-ui-stepItem:nth-child(3) { animation-delay: 70ms; }
@@ -1500,7 +1495,7 @@ body:has(.roulette-page) { min-width:0; }
 .ld-ui-guildHeading p { margin:4px 0 0; color:#8e8d94; font-size:var(--kit-caption); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .ld-ui-guildIcon { width:44px; height:44px; flex:0 0 44px; border:1px solid var(--line); border-radius: var(--kit-panel); object-fit:cover; }
 .ld-ui-matchBadge { margin-left:auto; flex:0 0 auto; border:1px solid rgba(230,183,122,.22); border-radius: var(--kit-tag); padding:6px 9px; background:var(--wash); color:#ddc29e; font-size:var(--kit-micro); }
-.ld-ui-roleStatus { min-height:39px; margin:0; border-radius: var(--kit-tag); padding:10px 12px; background:rgba(0,0,0,.18); color:#bebbc0; font-size:var(--kit-micro); line-height:1.55; }
+.ld-ui-roleStatus { white-space: pre-line; min-height:39px; margin:0; border-radius: var(--kit-tag); padding:10px 12px; background:rgba(0,0,0,.18); color:#bebbc0; font-size:var(--kit-micro); line-height:1.55; }
 .ld-ui-guildFooter { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ld-ui-roleMeta { display:grid; justify-items:end; gap:3px; color:#828189; font-size:var(--kit-micro); text-align:right; }
 .ld-ui-emptyResults { grid-column:1/-1; margin:0; border:1px dashed rgba(255,255,255,.13); border-radius: var(--kit-panel); padding:28px; color:var(--muted); text-align:center; }

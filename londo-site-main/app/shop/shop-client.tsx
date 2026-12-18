@@ -1,4 +1,5 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ const shopStatusLabel=(status:string)=>status==="OPEN"?"Открыт для по
 const deliveryLabel=(type:string)=>type==="DISCORD_ROLE"?"Автоматическая выдача роли":"Выдача администратором";
 function Tabs({family,onChange}:{family:string;onChange:(value:string)=>void}){return <div className="mb-5 flex gap-2" role="tablist" aria-label="Семья магазина"><button type="button" role="tab" aria-selected={family==="MEMPHIS"} className={button} onClick={()=>onChange("MEMPHIS")}>MEMPHIS</button></div>;}
 async function request(url:string,body:object,method="POST") { const response=await fetch(url,{method,headers:{"content-type":"application/json"},body:JSON.stringify(body)}); const result=await response.json(); if(!response.ok)throw new Error(result.error||result.warning||"Не удалось выполнить действие.");return result; }
-export function ShopAction({url,body,label,method="POST"}:{url:string;body:object;label:string;method?:string}) {const router=useRouter();const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");return <span><button className={button} disabled={busy} onClick={async()=>{setBusy(true);setMessage("");try{const result=await request(url,body,method);setMessage(result.warning||"Готово");router.refresh();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}>{busy?"Обработка…":label}</button>{message&&<span role="status" className="block max-w-lg text-sm text-accent-soft">{message}</span>}</span>;}
+export function ShopAction({url,body,label,method="POST"}:{url:string;body:object;label:string;method?:string}) {const router=useRouter();const [busy, beginRequest, endRequest] = useRequestLock();const [message,setMessage]=useState("");return <span><button className={button} disabled={busy} onClick={async()=>{if (!beginRequest()) return;setMessage("");try{const result=await request(url,body,method);setMessage(result.warning||"Готово");router.refresh();}catch(e){setMessage((e as Error).message);}finally{endRequest();}}}>{busy?"Обработка…":label}</button>{message&&<span role="status" className="block max-w-lg text-sm text-accent-soft">{message}</span>}</span>;}
 export function Preview({shop}:{shop:Shop}) {return <section className="rounded-2xl border border-edge bg-[#242429] p-5 [overflow-wrap:anywhere]"><p className="text-xs text-muted">Предпросмотр в Discord · {shopStatusLabel(shop.status)}</p><h2 className="mt-3 text-xl font-bold">{shop.title}</h2><p className="my-3 whitespace-pre-wrap">{shop.status==="OPEN"?shop.description:shop.closedText||"Магазин закрыт."}</p>{shop.items.filter(i=>i.isActive).sort((a,b)=>a.sortOrder-b.sortOrder).map(i=><div className="flex items-center justify-between gap-4 border-t border-edge py-4" key={i.id}><div className="min-w-0"><p>{i.name}</p><p className="text-accent-soft">Цена: {Number(i.price).toLocaleString("ru-RU")} 🪙</p></div><button type="button" disabled className="shrink-0 rounded bg-green-800 px-3 py-2 opacity-70">Купить</button></div>)}</section>;}
 export function ShopDashboard({shops}:{shops:Shop[]}) {const family="MEMPHIS";const shop=shops.find(s=>s.family===family)!;return <><div className="mb-6 flex flex-wrap gap-3"><Link className={button} href="/shop/items/new?family=MEMPHIS">Добавить товар</Link><Link className={button} href="/shop/settings?family=MEMPHIS">Настройки</Link><Link className={button} href="/shop/purchases?family=MEMPHIS">История покупок</Link><ShopAction url="/api/shop/refresh" body={{family}} label="Обновить магазин в Discord"/></div><div className="londo-card mb-6 rounded-2xl p-5">{shopStatusLabel(shop.status)} · Канал: {shop.discordChannelId||"не настроен"} · Активных товаров: {shop.items.filter(i=>i.isActive).length} · Покупок: {shop.purchaseCount} · Ожидают выдачи: {shop.pendingCount}</div><div className="grid items-start gap-6 lg:grid-cols-2"><div className="grid gap-4">{shop.items.map(item=><article key={item.id} className="londo-card min-w-0 rounded-2xl p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-bold">{item.name}</h2><p className="my-2 whitespace-pre-wrap text-muted">{item.description}</p><p>{item.price} 🪙 · {deliveryLabel(item.type)} · {item.isActive?"Опубликован":"Скрыт"}</p><p className="text-sm text-muted">Позиция: {item.sortOrder} · Роль: {item.discordRoleId||"—"} · Покупок: {item._count?.purchases||0}</p><div className="mt-4 flex flex-wrap gap-2"><Link className={button} href={"/shop/items/"+item.id}>Редактировать</Link><ShopAction url={"/api/shop/items/"+item.id} body={{...item,isActive:!item.isActive}} method="PATCH" label={item.isActive?"Скрыть товар":"Опубликовать товар"}/></div></article>)}{!shop.items.length&&<p>Товаров пока нет.</p>}</div><Preview shop={shop}/></div></>;}
 export function ShopForm({shops,item,settings=false,initialFamily="MEMPHIS"}:{shops:Shop[];item?:Item;settings?:boolean;initialFamily?:string}) {
@@ -22,7 +23,7 @@ export function ShopForm({shops,item,settings=false,initialFamily="MEMPHIS"}:{sh
  const [type,setType]=useState(item?.type||"MANUAL");
  const [options,setOptions]=useState<Options>({channels:[],roles:[]});
  const [error,setError]=useState("");
- const [busy,setBusy]=useState(false);
+ const [busy, beginRequest, endRequest] = useRequestLock();
  const [step,setStep]=useState(0);
  const shop=shops.find(s=>s.family===family)!;
  const steps=settings?["Описание магазина","Правила и вид","Публикация"]:["Основное","Цена и тип","Параметры"];
@@ -33,7 +34,7 @@ export function ShopForm({shops,item,settings=false,initialFamily="MEMPHIS"}:{sh
   if(!validateStep(step))return;
   if(step<2){setError("");setStep(current=>current+1);requestAnimationFrame(()=>formRef.current?.querySelector<HTMLElement>(`[data-shop-heading="${step+1}"]`)?.focus());return;}
   const form=new FormData(event.currentTarget);
-  setBusy(true);setError("");
+  if (!beginRequest()) return;setError("");
   try{
    const body=settings?{family,title:form.get("title"),description:form.get("description"),closedText:form.get("closedText"),status:form.get("status"),discordChannelId:form.get("discordChannelId")||null}:{family,name:form.get("name"),description:form.get("description"),price:form.get("price"),type,discordRoleId:form.get("discordRoleId")||null,sortOrder:Number(form.get("sortOrder")),isActive:form.get("isActive")==="on"};
    const result=await request(settings?"/api/shop/settings":savedItemId?"/api/shop/items/"+savedItemId:"/api/shop/items",body,settings||savedItemId?"PATCH":"POST");
@@ -41,7 +42,7 @@ export function ShopForm({shops,item,settings=false,initialFamily="MEMPHIS"}:{sh
    if(result.warning){setError(result.warning);router.refresh();}
    else {router.push("/shop");router.refresh();}
   }catch(e){setError(e instanceof Error?e.message:"Не удалось сохранить изменения.");}
-  finally{setBusy(false);}
+  finally{endRequest();}
  }
  return <>{!savedItemId&&<Tabs family={family} onChange={setFamily}/>}
   <form ref={formRef} key={family} noValidate onSubmit={submit} className="londo-card grid max-w-2xl gap-5 rounded-2xl p-6">

@@ -1,10 +1,11 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function GiveawayActions({ id, status, winners }: { id: string; status: string; winners: Array<{ discordUserId: string; isRerolled: boolean; position: number }> }) {
-  const router = useRouter(); const [error, setError] = useState<string | null>(null); const [pending, setPending] = useState(false); const [finishOpen, setFinishOpen] = useState(false); const [rerollOpen, setRerollOpen] = useState(false); const [deleteOpen, setDeleteOpen] = useState(false); const activeWinners = winners.filter((winner) => !winner.isRerolled);
+  const router = useRouter(); const [error, setError] = useState<string | null>(null); const [pending, beginRequest, endRequest] = useRequestLock(); const [finishOpen, setFinishOpen] = useState(false); const [rerollOpen, setRerollOpen] = useState(false); const [deleteOpen, setDeleteOpen] = useState(false); const activeWinners = winners.filter((winner) => !winner.isRerolled);
   useEffect(() => {
     if (status !== "PUBLISHING") return;
     const timer = window.setInterval(() => router.refresh(), 5000);
@@ -12,7 +13,7 @@ export function GiveawayActions({ id, status, winners }: { id: string; status: s
   }, [status, router]);
 
   async function mutate(action: "start" | "finish" | "cancel" | "reroll" | "delete", position?: number) {
-    setPending(true);
+    if (!beginRequest(action)) return;
     setError(null);
     try {
       const expectedWinnerId = activeWinners.find(winner => winner.position === position)?.discordUserId;
@@ -25,7 +26,7 @@ export function GiveawayActions({ id, status, winners }: { id: string; status: s
       if (action === "delete") { router.push("/giveaways"); return; }
       setRerollOpen(false); setFinishOpen(false); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Проверьте соединение и повторите действие."); }
-    finally { setPending(false); }
+    finally { endRequest(); }
   }
   return <div className="mt-6 flex flex-wrap gap-3">
     {["DRAFT", "SCHEDULED"].includes(status) ? <button disabled={pending} onClick={() => mutate("start")} className="londo-button h-10 px-4">Запустить</button> : null}

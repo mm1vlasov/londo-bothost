@@ -1,4 +1,5 @@
 "use client";
+import { useRequestLock } from "@/components/use-request-lock";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import {useEffect,useState} from "react";
@@ -14,7 +15,7 @@ async function fetchData(api:string,signal?:AbortSignal):Promise<Data>{
 }
 export function PromotionsClient({family,admin,availableFamilies}:{family:Family;admin:boolean;availableFamilies:readonly Family[]}){
  const search=useSearchParams(),applicationId=search.get("application");
- const [data,setData]=useState<Data|null>(null),[options,setOptions]=useState<Options>({roles:[],channels:[]}),[tab,setTab]=useState("PENDING"),[message,setMessage]=useState<{text:string;error:boolean}|null>(null),[busy,setBusy]=useState(false),[rankFilter,setRankFilter]=useState(""),[userFilter,setUserFilter]=useState(""),[loading,setLoading]=useState(true);
+ const [data,setData]=useState<Data|null>(null),[options,setOptions]=useState<Options>({roles:[],channels:[]}),[tab,setTab]=useState("PENDING"),[message,setMessage]=useState<{text:string;error:boolean}|null>(null),[busy, beginRequest, endRequest] = useRequestLock(),[rankFilter,setRankFilter]=useState(""),[userFilter,setUserFilter]=useState(""),[loading,setLoading]=useState(true);
  const api=`/api/promotions/${family.toLowerCase()}`,base=`/${family.toLowerCase()}/promotions`;
  useEffect(()=>{const controller=new AbortController();fetchData(api,controller.signal).then(setData).catch(error=>{if(!controller.signal.aborted)setMessage({text:error.message,error:true});}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[api]);
  const [optionsFailed, setOptionsFailed] = useState(false);
@@ -34,8 +35,8 @@ export function PromotionsClient({family,admin,availableFamilies}:{family:Family
      .catch(() => { if (!controller.signal.aborted) setOptionsFailed(true); });
    return () => controller.abort();
  }, [api, admin, retry]);
- async function refresh(){setBusy(true);setMessage(null);try{setData(await fetchData(api));if(admin){const response=await fetch(`${api}?mode=options`);if(!response.ok)throw Error("Роли и каналы недоступны. Проверьте подключение бота.");setOptions(await response.json());setOptionsFailed(false);}}catch(error){setMessage({text:error instanceof Error?error.message:"Не удалось обновить данные.",error:true});}finally{setBusy(false);}}
- async function run(body:object){setBusy(true);setMessage(null);try{const response=await fetch(api,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Не удалось сохранить изменения.");setData(await fetchData(api));setMessage({text:result.warning||"Изменения сохранены.",error:false});return true;}catch(error){setMessage({text:error instanceof Error?error.message:"Ошибка соединения.",error:true});return false;}finally{setBusy(false);}}
+ async function refresh(){if (!beginRequest()) return;setMessage(null);try{setData(await fetchData(api));if(admin){const response=await fetch(`${api}?mode=options`);if(!response.ok)throw Error("Роли и каналы недоступны. Проверьте подключение бота.");setOptions(await response.json());setOptionsFailed(false);}}catch(error){setMessage({text:error instanceof Error?error.message:"Не удалось обновить данные.",error:true});}finally{endRequest();}}
+ async function run(body:object){if (!beginRequest()) return false;setMessage(null);try{const response=await fetch(api,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"Не удалось сохранить изменения.");setData(await fetchData(api));setMessage({text:result.warning||"Изменения сохранены.",error:false});return true;}catch(error){setMessage({text:error instanceof Error?error.message:"Ошибка соединения.",error:true});return false;}finally{endRequest();}}
  const apps=data?.applications??[],selected=apps.find(a=>a.id===applicationId);
  const visible=apps.filter(a=>(tab==="history"||(tab==="PENDING"?["PENDING","APPROVING"].includes(a.status):a.status===tab))&&(!rankFilter||a.rankId===rankFilter)&&(!userFilter||[a.discordUserId,a.identitySnapshot.displayName,a.identitySnapshot.username,a.identitySnapshot.gameNickname].join(" ").toLowerCase().includes(userFilter.toLowerCase().trim())));
  const filtered=!!rankFilter||!!userFilter;
