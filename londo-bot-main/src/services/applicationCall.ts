@@ -62,22 +62,23 @@ export async function prepareInterview(guild: Guild, config: ApplicationConfig, 
   const permissionOverwrites = applicationCallOverwrites(guild.roles.everyone.id, bot.id, member.id, staff);
   const tag = createHash("sha256").update("interview:" + app.id).digest("hex").slice(0, 24);
   const name = app.discordUsername.normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase().slice(0, 35) || "member";
+  const voiceName = `Обзвон · ${name}`;
   const topic = `londo-application:${app.id}`;
   const texts = [...channels.values()].filter((c): c is TextChannel => c?.type === ChannelType.GuildText && c.topic === topic);
   // Older releases used the last five ID characters in the voice name. Only recover those alongside the exact text marker.
   const legacyName = `call-${name}-${app.id.slice(-5)}`;
   const voices = [...channels.values()].filter((c): c is VoiceChannel => c?.type === ChannelType.GuildVoice &&
     ((c.name.startsWith("call-") && c.name.endsWith("-" + tag)) ||
-     (texts.length === 1 && c.parentId === category.id && c.name === legacyName && c.permissionOverwrites.cache.has(member.id))));
+     (texts.length === 1 && c.parentId === category.id && (c.name === legacyName || (c.name === voiceName && c.createdTimestamp >= texts[0].createdTimestamp)) && c.permissionOverwrites.cache.has(member.id))));
   if (texts.length > 1 || voices.length > 1 ||
       [...texts, ...voices].some(c => c.parentId !== category.id || !privateForReview(c, guild.roles.everyone.id, readers))) {
     throw new Error("CALL_CHANNEL_MISMATCH");
   }
   const text = texts[0] ?? await guild.channels.create({
-    name: `app-${name}-${app.id.slice(-5)}`, type: ChannelType.GuildText, parent: category.id, topic, permissionOverwrites,
+    name: `заявка-${name}`, type: ChannelType.GuildText, parent: category.id, topic, permissionOverwrites,
   });
   const voice = voices[0] ?? await guild.channels.create({
-    name: `call-${name}-${tag}`, type: ChannelType.GuildVoice, parent: category.id, permissionOverwrites,
+    name: voiceName, type: ChannelType.GuildVoice, parent: category.id, permissionOverwrites,
   });
   const sent = texts.length && await findBotMessage(text, bot.id, text.createdTimestamp, message =>
     message.embeds.some(embed => embed.footer?.text === `Заявка ${app.id}`));

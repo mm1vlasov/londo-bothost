@@ -2722,7 +2722,7 @@ dialog { scroll-padding-bottom: 5rem; }
   background-color: var(--raised);
   padding-block: 8px;
 }
-.ld-floating-return {
+.ld-scroll-top, .ld-floating-return {
   position: fixed;
   z-index: 40;
   left: max(16px, env(safe-area-inset-left));
@@ -2736,6 +2736,8 @@ dialog { scroll-padding-bottom: 5rem; }
   box-shadow: 0 4px 20px #0006;
   cursor: pointer;
 }
-.ld-floating-return:hover { border-color: currentColor; }
+.ld-scroll-top { left: auto; right: max(16px, env(safe-area-inset-right)); }
+body:has(dialog[open], [aria-modal="true"]) .ld-scroll-top { display: none; }
+.ld-scroll-top:hover, .ld-floating-return:hover { border-color: currentColor; }
 .ld-floating-return:disabled { opacity: .6; cursor: wait; }
 body:has(dialog[open], [aria-modal="true"]) .ld-floating-return { display: none; }

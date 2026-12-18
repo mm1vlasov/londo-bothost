@@ -45,7 +45,7 @@ export function PromotionApplyClient() {
   const rank = ranks.find(item => item.id === rankId);
   const familyOptions = useMemo<LondoOption<Family | "">[]>(() => [
     { value: "", label: "Выберите семью", disabled: true },
-    ...(catalog?.families.map(item => ({ value: item.family, label: `${item.family}${item.currentRank ? ` · ${item.currentRank}` : ""}${!item.enabled ? " · приём закрыт" : ""}`, disabled: !item.enabled })) ?? []),
+    ...(catalog?.families.map(item => ({ value: item.family, label: `${item.family}${!item.enabled ? " · приём закрыт" : ""}`, disabled: !item.enabled })) ?? []),
   ], [catalog]);
   const rankOptions = useMemo<LondoOption<string>[]>(() => [
     { value: "", label: "Выберите ранг", disabled: true },

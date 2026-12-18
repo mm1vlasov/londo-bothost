@@ -1,3 +1,4 @@
+import { promotionRoleAllowlist } from "./role-allowlist.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {applyRolePlan,availableRanks,promotionModal,promotionPanel,previewChunks,protectedPromotionRoles,safePromotionRole,type PromotionRank} from "./promotions.js";
@@ -9,7 +10,7 @@ import {mkdtemp,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 const rank:PromotionRank={id:"rank1",family:"MEMPHIS",name:"Тестовый ранг",description:"Описание",discordRoleId:"target",sortOrder:1,isActive:true,isPosition:false,version:1,criteria:[{text:"Проверка",isRequired:true,sortOrder:0}],questions:[{id:"q1",label:"Причина",placeholder:null,type:"PARAGRAPH",required:true,minLength:1,maxLength:100,sortOrder:0}]};
-test("family select includes only active ranks in its family",()=>{assert.deepEqual(availableRanks([rank,{...rank,id:"other",family:"PHOENIX"},{...rank,id:"off",isActive:false},{...rank,id:"deleted",deletedAt:"2026"}],"MEMPHIS").map(r=>r.id),["rank1"]);});
+test("family select includes only active ranks in its family",()=>{assert.deepEqual(availableRanks([{...rank,discordRoleId:promotionRoleAllowlist("MEMPHIS")[0].roleId},{...rank,id:"other",family:"PHOENIX"},{...rank,id:"off",isActive:false},{...rank,id:"deleted",deletedAt:"2026"}],"MEMPHIS").map(r=>r.id),["rank1"]);});
 test("criteria preview is ordered, complete and split below Discord limits",()=>{const long={...rank,criteria:Array.from({length:20},(_,i)=>({text:String(i)+"x".repeat(500),sortOrder:19-i,isRequired:true}))};const chunks=previewChunks(long);assert.ok(chunks.length>1);assert.ok(chunks.every(c=>c.length<=1800));assert.ok(chunks.join("").includes("19xxx"));assert.ok(chunks.join("").indexOf("19xxx")<chunks.join("").indexOf("0xxx"));});
 test("modal uses configured fields and rejects more than five",()=>{const modal=promotionModal(rank,"token").toJSON();assert.equal(modal.custom_id,"promo:submit:token");assert.equal(modal.components.length,1);assert.throws(()=>promotionModal({...rank,questions:Array(6).fill(rank.questions[0])},"x"));});
 test("promotion panel explains how to apply without showing technical markers",()=>{const text=JSON.stringify(promotionPanel({family:"MEMPHIS",title:"Configured title",description:"Configured desc",isEnabled:true,discordChannelId:null,discordMessageId:null,publishedChannelId:null},"https://londo.example/promotions/apply"));for(const value of ["Configured title","Configured desc","Как подать заявку","требованиям","Подать заявку","https://londo.example/promotions/apply"])assert.ok(text.includes(value));assert.ok(!text.includes("promotion-panel:MEMPHIS"));assert.ok(!text.includes("promo:family"));});
