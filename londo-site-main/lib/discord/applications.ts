@@ -102,7 +102,7 @@ export async function createApplicationChannels(input: {
   try {
     const voiceChannel = await createChannel(
       config,
-      `Обзвон · ${fragment}`,
+      `Заявка ${input.username}`,
       2,
       input.discordUserId,
     );
