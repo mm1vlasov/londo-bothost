@@ -28,14 +28,17 @@ export async function resolveNicknameActor(guild: Guild, targetId: string, nickn
   try {
     // Discord can publish the audit entry shortly after guildMemberUpdate.
     let actorId: string | null = null;
-    for (const delay of [0, 650, 1400]) {
+    for (const delay of [0, 650, 1400, 2500]) {
       if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-      const logs = await guild.fetchAuditLogs({ limit: 8, type: AuditLogEvent.MemberUpdate });
+      const logs = await guild.fetchAuditLogs({ limit: 30, type: AuditLogEvent.MemberUpdate });
       actorId = findFreshNicknameActorId(logs.entries.values(), targetId, Date.now(), nickname);
       if (actorId) break;
     }
     if (!actorId) return null;
-    const actor = await guild.members.fetch(actorId);
+    if (actorId === guild.ownerId || actorId === guild.client?.user?.id) {
+      return {guildOwner: actorId === guild.ownerId, discordUserId: actorId, roleIds:new Set()};
+    }
+    const actor = await guild.members.fetch({ user: actorId, force: true });
     return { guildOwner: actor.id === guild.ownerId, discordUserId: actor.id, roleIds: new Set(actor.roles.cache.keys()) };
   } catch (error) {
     logWarning(`[NICKNAME_GUARD] Audit log lookup unavailable for ${targetId}: ${error instanceof Error ? error.name : "unknown error"}`);

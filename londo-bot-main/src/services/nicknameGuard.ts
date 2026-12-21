@@ -37,6 +37,7 @@ export class NicknameGuard {
     if (oldMember.nickname === newMember.nickname) return;
 
     const discordUserId = newMember.id;
+    const attempted = newMember.nickname;
     if (this.allowedChanges.delete(discordUserId)) return;
 
     if (this.restoreTargets.has(discordUserId)) {
@@ -54,14 +55,21 @@ export class NicknameGuard {
       actor = await actorLookup();
     } catch (error) {
       this.logger.warn(`[NICKNAME_GUARD] Audit log lookup unavailable for ${discordUserId}: ${error instanceof Error ? error.name : "unknown error"}`);
+      return;
     }
-    if (actor?.discordUserId === botUserId) return;
+    // A missing audit entry is not evidence that the member edited their own nickname.
+    if (!actor) {
+      this.logger.warn(`[NICKNAME_GUARD] No verified actor for target=${discordUserId}. Skipped restore. Check View Audit Log.`);
+      return;
+    }
+    if (newMember.nickname !== attempted || !newMember.roles.cache.has(roles.fam)) return;
+    if (actor.discordUserId === botUserId) return;
     const ownerRole = process.env.OWNER_ROLE_ID?.trim();
     const deputyRole = process.env.MEMPHIS_DEP_OWNER_ROLE_ID?.trim();
-    if (deputyRole && actor?.roleIds.has(deputyRole)) return;
-    if (actor?.guildOwner || (ownerRole && actor?.roleIds.has(ownerRole))) return;
-    if (actor && hasNicknameGuardExemption(actor.roleIds)) return;
-    if (actor?.discordUserId === newMember.id && hasNicknameGuardExemption(newMember.roles.cache.keys())) return;
+    if (deputyRole && actor.roleIds.has(deputyRole)) return;
+    if (actor.guildOwner || (ownerRole && actor.roleIds.has(ownerRole))) return;
+    if (hasNicknameGuardExemption(actor.roleIds)) return;
+    if (actor.discordUserId === newMember.id && hasNicknameGuardExemption(newMember.roles.cache.keys())) return;
 
     if (!newMember.manageable) {
       this.logger.warn(`[NICKNAME_GUARD] Cannot restore nickname for ${discordUserId}: member is not manageable`);
@@ -74,7 +82,7 @@ export class NicknameGuard {
 
     try {
       await newMember.setNickname(oldMember.nickname);
-      this.logger.info(`[NICKNAME_GUARD] Restored nickname discordUserId=${discordUserId}; oldNickname=${safeNickname(oldMember.nickname)}; attemptedNickname=${safeNickname(newMember.nickname)}`);
+      this.logger.info(`[NICKNAME_GUARD] Restored nickname actorId=${actor.discordUserId} discordUserId=${discordUserId}; oldNickname=${safeNickname(oldMember.nickname)}; attemptedNickname=${safeNickname(newMember.nickname)}`);
     } catch (error) {
       this.restoreTargets.delete(discordUserId);
       this.logger.warn(`[NICKNAME_GUARD] Failed to restore nickname for ${discordUserId}: ${error instanceof Error ? error.name : "unknown error"}`);
