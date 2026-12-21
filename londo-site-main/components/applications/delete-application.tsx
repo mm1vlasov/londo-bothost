@@ -9,7 +9,10 @@ export function DeleteApplication({kind,id,version,name,locked,tab}:{name?:strin
   const [message,setMessage] = useState("");
   async function remove() {
     const subject = name ? "заявку на вступление от «"+name+"»" : "заявку";
-    if (!window.confirm("Удалить "+subject+" без возможности восстановления? Выданные роли и каналы Discord останутся без изменений.") || !begin(id)) return;
+    const warning = kind === "join"
+      ? "Бот удалит карточку в Discord и каналы обзвона со всей перепиской. Выданные роли сохранятся."
+      : "Выданные роли и каналы Discord останутся без изменений.";
+    if (!window.confirm("Удалить "+subject+" без возможности восстановления? "+warning) || !begin(id)) return;
     try { setMessage(await deleteApplication(kind,id,version,tab)); }
     catch { setMessage("Не удалось удалить заявку. Обновите страницу и повторите попытку."); }
     finally { end(); }

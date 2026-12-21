@@ -95,3 +95,35 @@ test("a stale notification receipt cannot turn the leaderboard into an applicati
   await new Notifications(guild, { siteUrl: "https://londo.test", apiSecret: "test" }).tick();
   assert.deepEqual(writes, []);
 });
+
+test("deleted join removes only its channels and verified recruiter card, retries permission errors",async()=>{
+ const deleted:string[]=[], ack:string[]=[];
+ const job={id:"app12",user:items[0].userId,text:"text",voice:"voice",channel:"staff",message:"card"};
+ const common={permissionsFor:()=>({has:()=>true})};
+ let deny=true;
+ const card={author:{id:"bot"},embeds:[{url:"https://site.test/applications/memphis/app12",fields:[{name:"Участник",value:"<@"+job.user+">"}]}],delete:async()=>{if(deny)throw {code:50013};deleted.push("card");}};
+ const guild={client:{user:{id:"bot"}},members:{me:{permissions:{has:()=>true}}},channels:{fetch:async(id:string)=>{
+   if(deleted.includes(id))return null;
+   if(id==="text")return {...common,type:ChannelType.GuildText,topic:"londo-application:app12",delete:async()=>deleted.push(id)};
+   if(id==="voice")return {...common,type:ChannelType.GuildVoice,parentId:"category",permissionOverwrites:{cache:new Set([job.user])},delete:async()=>deleted.push(id)};
+   return {type:ChannelType.GuildText,messages:{fetch:async()=>card}};
+ }}} as unknown as Guild;
+ class Manager extends ApplicationNotifications {
+   override async request<T>(body:{operation:string;key?:string}):Promise<T>{
+     if(body.operation==="CLEANUP_ACK")ack.push(body.key!);
+     return {items:[],nextCursor:null,cleanup:["c_app","m_event"].filter(key=>!ack.includes(key)).map(key=>({...job,key}))} as T;
+   }
+ }
+ const worker=new Manager(guild,{siteUrl:"https://site.test",apiSecret:"test"},"category");
+ await worker.tick();
+ assert.deepEqual(deleted,["text","voice"]);
+ assert.deepEqual(ack,["c_app"]);
+ deny=false;
+ card.author.id="someone-else";
+ await worker.tick();
+ assert.deepEqual(deleted,["text","voice"]);
+ card.author.id="bot";
+ await worker.tick();
+ assert.deepEqual(deleted,["text","voice","card"]);
+ assert.deepEqual(ack,["c_app","m_event"]);
+});

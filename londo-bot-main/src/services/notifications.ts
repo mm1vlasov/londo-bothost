@@ -1,10 +1,11 @@
 import { assertNotLeaderboard } from "./leaderboardMessage.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits, type Guild, type Interaction } from "discord.js";
 import { applicationSiteUrl } from "./applicationPanel.js";
-import { findBotMessage } from "./messageHistory.js";
+import { discordErrorCode, findBotMessage } from "./messageHistory.js";
 import type { SiteLogConfig } from "../config/siteLogs.js";
 import { logWarning } from "../utils/logger.js";
 
+type CleanupJob = {key:string;id:string;user:string;text:string|null;voice:string|null;channel:string|null;message:string|null};
 type Item = {
   eventId: string;
   createdAt?: string;
@@ -80,7 +81,32 @@ export class ApplicationNotifications {
   private get publicUrl() {
     return applicationSiteUrl(process.env.PUBLIC_SITE_URL?.trim() || process.env.NEXT_PUBLIC_APP_URL?.trim() || this.config.siteUrl);
   }
-  constructor(private guild: Guild, private config: SiteLogConfig) {}
+  private cleanupCursor: string | null = null;
+  constructor(private guild: Guild, private config: SiteLogConfig, private category:string|null=null) {}
+
+  private async cleanup(job:CleanupJob) {
+    if(job.key.startsWith("c_")) {
+      const {cleanupDiscordApplicationChannels}=await import("./applicationServer.js");
+      await cleanupDiscordApplicationChannels(this.guild,{callCategoryId:this.category},{
+        id:job.id,discordUserId:job.user,discordTextChannelId:job.text,discordVoiceChannelId:job.voice
+      });
+    } else {
+      if(!job.channel || !job.message) throw Error("Missing card receipt");
+      try {
+        const channel=await this.guild.channels.fetch(job.channel);
+        if(channel?.type!==ChannelType.GuildText) throw Error("Notification channel unavailable");
+        const message=await channel.messages.fetch({message:job.message,force:true});
+        assertNotLeaderboard(message);
+        const card=message.embeds.find(embed=>embed.fields.some(field=>field.name==="Участник" && field.value.startsWith("<@"+job.user+">")));
+        if(message.author.id!==this.guild.client.user.id || !card ||
+           (card.url && new URL(card.url).pathname!=="/applications/memphis/"+job.id)) throw Error("Notification ownership mismatch");
+        await message.delete();
+      } catch(error) {
+        if(!discordErrorCode(error,10003) && !discordErrorCode(error,10008)) throw error;
+      }
+    }
+    await this.request({operation:"CLEANUP_ACK",key:job.key});
+  }
   async request<T>(body: object): Promise<T> {
     const response = await fetch(new URL("/api/internal/notifications", this.config.siteUrl), { method: "POST", headers: { "content-type": "application/json", "x-londo-bot-secret": this.config.apiSecret }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw Error(`Notification API unavailable (HTTP ${response.status})`);
@@ -114,7 +140,14 @@ export class ApplicationNotifications {
     if (this.running) return;
     this.running = true;
     try {
-      const { items, nextCursor } = await this.request<{ items: Item[]; nextCursor: string | null }>({ operation: "QUEUE_PAGE", after: this.cursor });
+      const { items, nextCursor, cleanup=[], cleanupCursor=null } = await this.request<{
+        items:Item[]; nextCursor:string|null; cleanup?:CleanupJob[]; cleanupCursor?:string|null
+      }>({ operation:"QUEUE_PAGE", after:this.cursor, ...(this.cleanupCursor && {cleanupAfter:this.cleanupCursor}) });
+      for(const job of cleanup) {
+        try { await this.cleanup(job); }
+        catch(error) { logWarning("Discord cleanup pending for "+job.id+" ("+failureReason(error)+")."); }
+      }
+      this.cleanupCursor=cleanupCursor;
       for (const item of items) {
         try {
           const channel = await this.guild.channels.fetch(item.channelId);

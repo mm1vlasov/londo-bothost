@@ -225,7 +225,8 @@ export async function receipt(value: unknown, db: Db = prisma) {
   if (!event?.targetId || !config || config.channelId !== channelId || event.createdAt < config.createdAt ||
       !["APPLICATION_CREATED", "PROMOTION_APPLICATION_CREATED", "AFK_APPLICATION_CREATED"].includes(event.action) ||
       !event.metadata || typeof event.metadata !== "object" || Array.isArray(event.metadata) || event.metadata.family !== family ||
-      (await applicationFor(kindFor(event.action), event.targetId, db))?.family !== family) throw Error("Настройки уведомлений изменились.");
+      ((await applicationFor(kindFor(event.action), event.targetId, db))?.family !== family &&
+       !(event.action === "APPLICATION_CREATED" && await db.auditLog.findFirst({where:{action:"APPLICATION_DELETED",targetId:event.targetId,metadata:{path:["kind"],equals:"join"}}})))) throw Error("Настройки уведомлений изменились.");
   const saved = await db.applicationNotificationReceipt.upsert({ where: { eventId: body.eventId }, create: { eventId: body.eventId, family, channelId, messageId }, update: {} });
   if (saved.channelId !== channelId || saved.messageId !== messageId || saved.family !== family) throw Error("У события уже есть другое сообщение.");
   return saved;
