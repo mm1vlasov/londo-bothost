@@ -95,7 +95,7 @@ export async function revokeStaffAccess(sessionId: string, userId: string) {
     manager(actor);
     const target = await tx.user.findUniqueOrThrow({ where: { id: userId } });
     if (getEffectiveAccess(target) === "FULL_ACCESS") throw new AccessError("Права администратора сайта нельзя отозвать.", 403);
-    if (target.role === "CURATOR") throw new AccessError("Чтобы отозвать доступ куратора, снимите с пользователя роль Cur. Recruit в Discord.", 409);
+    if (target.role === "CURATOR") throw new AccessError("Чтобы отозвать доступ куратора, снимите с пользователя роль Londest Recruit в Discord.", 409);
     const changed = await tx.staffAccessGrant.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date(), revokedByUserId: actor.userId, revokeReason: "MANUAL_REVOKE" } });
     await tx.user.update({ where: { id: userId }, data: { role: "USER" } });
     await invalidateStaffSessions(tx, userId);

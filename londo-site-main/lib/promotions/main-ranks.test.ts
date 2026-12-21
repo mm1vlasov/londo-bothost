@@ -7,10 +7,13 @@ for(const family of ["MEMPHIS"] as const){
  test(family+": main cleanup includes configured Newbie and rank roles",()=>{
   for(const {roleId:target} of promotionRoleAllowlist(family)){
    const ids=mainRankCleanup(family,target,false);
-   assert.equal(ids.length,MAIN_RANK_ROLE_IDS.length-1);
+   const recruit = process.env.MEMPHIS_RECRUIT_ROLE_ID!;
+   if(target===recruit){assert.deepEqual(ids,[]);continue;}
+   assert.ok(!ids.includes(recruit));
+   assert.equal(ids.length,MAIN_RANK_ROLE_IDS.length-2);
    assert.ok(ids.includes(FAMILY_RANKS.find(rank=>rank.key==="NEWBIE")!.roleId));
    assert.ok(!ids.includes(target));
-   assert.deepEqual(new Set([...ids,target]),new Set(MAIN_RANK_ROLE_IDS));
+   assert.deepEqual(new Set([...ids,target,recruit]),new Set(MAIN_RANK_ROLE_IDS));
    assert.deepEqual(mainRankCleanup(family,target,true),[]);
   }
  });
