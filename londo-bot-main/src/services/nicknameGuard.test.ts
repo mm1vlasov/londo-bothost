@@ -75,3 +75,14 @@ test("unmanageable members and unavailable audit logs do not crash", async () =>
   assert.match(warnings[0] ?? "", /member is not manageable/);
   assert.match(warnings[1] ?? "", /Audit log lookup unavailable/);
 });
+
+test("owner edits survive without a separate exemption, including the guild owner", async () => {
+  const { guard, infos } = guardWithLogs();
+  NICKNAME_GUARD_EXEMPT_ROLE_IDS.delete(owner);
+  try {
+    for (const by of [actor("owner", [owner]), async () => ({discordUserId:"creator", guildOwner:true,roleIds:new Set<string>()})]) {
+      await guard.handleUpdate(member("Old", [roles.fam]),member("New", [roles.fam]),roles,by);
+    }
+    assert.equal(infos.length,0);
+  } finally { NICKNAME_GUARD_EXEMPT_ROLE_IDS.add(owner); }
+});

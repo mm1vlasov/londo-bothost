@@ -13,3 +13,9 @@ test("fresh nickname audit entry resolves only the matching target", () => {
 test("stale audit entries are never used to authorize an actor", () => {
   assert.equal(findFreshNicknameActorId([entry({ createdTimestamp: now - 10_001 })], "target", now), null);
 });
+
+test("an earlier owner edit on the same target cannot authorize a different nickname",()=>{
+  const edit = {...entry(),changes:[{key:"nick",new:"Owner edit"}]};
+  assert.equal(findFreshNicknameActorId([edit],"target",now,"Owner edit"),"owner");
+  assert.equal(findFreshNicknameActorId([edit],"target",now,"Another edit"),null);
+});

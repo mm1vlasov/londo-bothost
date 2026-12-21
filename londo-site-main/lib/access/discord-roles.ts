@@ -16,6 +16,8 @@ export function getEligibleStaffRole(roleIds: readonly string[]): RequestableSta
   const highStaffRoleId = process.env.MEMPHIS_HIGH_STAFF_ROLE_ID?.trim();
   if (highStaffRoleId && roleSet.has(highStaffRoleId)) return "HIGH_STAFF";
   if (configuredRoleIds("DISCORD_HIGH_STAFF_ROLE_IDS").some((id) => roleSet.has(id))) return "HIGH_STAFF";
+  const recruiter = process.env.MEMPHIS_RECRUIT_ROLE_ID?.trim();
+  if (recruiter && roleSet.has(recruiter)) return "RECRUIT";
   return configuredRoleIds("DISCORD_RECRUIT_ROLE_IDS").some((id) => roleSet.has(id)) ? "RECRUIT" : null;
 }
 

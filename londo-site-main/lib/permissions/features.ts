@@ -2,7 +2,7 @@
 export const ACCESS_ORDER = {USER:0,FAMQ:1,RECRUIT:2,CURATOR:3,HIGH_STAFF:4,DEP_OWNER:5,OWNER:6,FULL_ACCESS:7} as const;
 export type AccessLevel = keyof typeof ACCESS_ORDER;
 export const FEATURE_ACCESS = {
- discordChecks:["OWNER","FULL_ACCESS"], roulette:["FAMQ","RECRUIT","CURATOR","HIGH_STAFF","DEP_OWNER","OWNER","FULL_ACCESS"],
+ vacationReview:["RECRUIT","CURATOR","HIGH_STAFF","DEP_OWNER","OWNER","FULL_ACCESS"], discordChecks:["OWNER","FULL_ACCESS"], roulette:["FAMQ","RECRUIT","CURATOR","HIGH_STAFF","DEP_OWNER","OWNER","FULL_ACCESS"],
  rouletteAdmin:["OWNER","FULL_ACCESS"], promotionSettings:["OWNER","FULL_ACCESS"], dashboard:["RECRUIT","CURATOR","DEP_OWNER","OWNER","FULL_ACCESS"], accessManagement:["OWNER","FULL_ACCESS"],
  notifications:["OWNER","FULL_ACCESS"], factionRoles:["OWNER","FULL_ACCESS"], giveaways:["OWNER","FULL_ACCESS"], shopManage:["OWNER","FULL_ACCESS"],
  logs:["DEP_OWNER","OWNER","FULL_ACCESS"], discordLogs:["DEP_OWNER","OWNER","FULL_ACCESS"], economy:["FULL_ACCESS"], rankColors:["OWNER","FULL_ACCESS"],
@@ -21,6 +21,7 @@ export const FEATURE_NAVIGATION: readonly {feature:Feature;href:string;label:str
  {feature:"aboutLondo",href:"/about",label:"О LONDO"},
  {feature:"ownAccess",href:"/access",label:"Доступ"},
  {feature:"roulette",href:"/roulette",label:"Рулетка"},
+ {feature:"vacationReview",href:"/memphis/afk",label:"Отпуск"},
  {feature:"dashboard",href:"/memphis",label:"Панель рекрута"},
  {feature:"giveaways",href:"/giveaways",label:"Розыгрыши"},
  {feature:"shopManage",href:"/shop",label:"Магазин"},
@@ -46,7 +47,7 @@ export function familySettingsTabForPath(path: string) {
  return FAMILY_SETTINGS_TABS.find(item => clean===item.href || clean.startsWith(item.href+"/"));
 }
 const navItem = (feature: Feature) => FEATURE_NAVIGATION.find(item => item.feature === feature)!;
-export const MAIN_NAV_ITEMS = ["aboutLondo","roulette","dashboard","ownAccess","promotionApply"].map(feature => navItem(feature as Feature));
+export const MAIN_NAV_ITEMS = ["aboutLondo","roulette","dashboard","vacationReview","ownAccess","promotionApply"].map(feature => navItem(feature as Feature));
 export const USER_MENU_ITEMS = [navItem("profile")];
 export const userMenuForAccess = (access:string) => {
  const adminPages=familySettingsForAccess(access);
@@ -58,7 +59,7 @@ export const userMenuForAccess = (access:string) => {
  ];
 };
 export function navigationForAccess(access:string) {
- return MAIN_NAV_ITEMS.filter(item=>canUseFeature(access,item.feature));
+ return MAIN_NAV_ITEMS.filter(item=>canUseFeature(access,item.feature) && (item.feature!=="vacationReview" || access==="HIGH_STAFF"));
 }
 export function isNavigationCurrent(href:string,path:string):boolean {
  const target=new URL(href,"https://londo.invalid"),current=new URL(path,"https://londo.invalid");

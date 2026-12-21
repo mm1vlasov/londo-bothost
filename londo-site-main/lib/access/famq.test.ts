@@ -34,7 +34,7 @@ test("complete access matrix agrees with explicit feature grants",()=>{
  assert.equal(canUseFeature("HIGH_STAFF","roulette"),true);assert.equal(canUseFeature("HIGH_STAFF","dashboard"),false);assert.equal(canUseFeature("HIGH_STAFF","giveaways"),false);
  assert.equal(canUseFeature("DEP_OWNER","dashboard"),true);assert.equal(canUseFeature("DEP_OWNER","logs"),true);assert.equal(canUseFeature("DEP_OWNER","discordLogs"),true);assert.equal(canUseFeature("DEP_OWNER","recruitStatistics"),true);assert.equal(canUseFeature("DEP_OWNER","shopManage"),false);
  for(const permission of PERMISSIONS)assert.equal(hasPermission("HIGH_STAFF",permission),hasPermission("FAMQ",permission));
- for(const feature of Object.keys(FEATURE_ACCESS) as (keyof typeof FEATURE_ACCESS)[])assert.equal(canUseFeature("HIGH_STAFF",feature),canUseFeature("FAMQ",feature));
+ for(const feature of Object.keys(FEATURE_ACCESS) as (keyof typeof FEATURE_ACCESS)[])assert.equal(canUseFeature("HIGH_STAFF",feature),feature==="vacationReview" || canUseFeature("FAMQ",feature));
  assert.equal(hasPermission("CURATOR","recruit.statistics"),true);assert.equal(hasPermission("DEP_OWNER","logs.view"),true);
  assert.equal(canReviewAccessRequest("OWNER","DEP_OWNER"),true);assert.equal(canReviewAccessRequest("DEP_OWNER","RECRUIT"),false);
  assert.equal(canUseFeature("OWNER","economy"),false);assert.equal(canUseFeature("OWNER","rankColors"),true);

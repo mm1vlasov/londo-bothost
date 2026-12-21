@@ -1,3 +1,4 @@
+import { canManageAfk } from "../afk/policy";
 import type { Family } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import { getEffectiveAccess } from "@/lib/permissions/rbac";
@@ -47,7 +48,8 @@ export async function claimApplicationFromDiscord(eventId: string, discordId: st
   const full = getEffectiveAccess(user) === "FULL_ACCESS";
   const state = sessionStaffState({ user, staffPinVerifiedAt: user.sessions[0]?.staffPinVerifiedAt ?? null,
     staffPinCredentialVersion: user.sessions[0]?.staffPinCredentialVersion ?? null }, full);
-  if (!canEditFamilyApplication({ ...state, effectiveAccess: full ? "FULL_ACCESS" : state.role }, family)) {
+  const mayClaim = event.action === "AFK_APPLICATION_CREATED" ? canManageAfk : canEditFamilyApplication;
+  if (!mayClaim({ ...state, effectiveAccess: full ? "FULL_ACCESS" : state.role }, family)) {
     throw new ApplicationClaimError("Откройте сайт и подтвердите PIN для работы с заявками Memphis.");
   }
   if (event.action === "APPLICATION_CREATED") {
@@ -61,7 +63,7 @@ export async function claimApplicationFromDiscord(eventId: string, discordId: st
     return { applicationId: event.targetId, family, path: `/${family.toLowerCase()}/promotions?application=${encodeURIComponent(event.targetId)}`, reviewer: user.displayName };
   }
 
-  const result = await prisma.afkApplication.updateMany({ where: { id: event.targetId, family, status: { in: ["PENDING", "APPROVING"] }, claimedByDiscordId: null }, data: { claimedByDiscordId: discordId, claimedAt: new Date() } });
-  if (!result.count) throw new ApplicationClaimError("Заявка уже закреплена или завершена.");
-  return { applicationId: event.targetId, family, path: `/${family.toLowerCase()}/afk?tab=pending&user=${encodeURIComponent(discordId)}`, reviewer: user.displayName };
+  const result = await prisma.afkApplication.updateManyAndReturn({ where: { id: event.targetId, family, status: { in: ["PENDING", "APPROVING"] }, claimedByDiscordId: null }, data: { claimedByDiscordId: discordId, claimedAt: new Date() } });
+  if (!result.length) throw new ApplicationClaimError("Заявка уже закреплена или завершена.");
+  return { applicationId: event.targetId, family, path: `/${family.toLowerCase()}/afk?tab=pending&user=${encodeURIComponent(result[0].discordUserId)}`, reviewer: user.displayName };
 }

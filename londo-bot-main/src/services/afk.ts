@@ -4,7 +4,7 @@ import type { SiteLogConfig } from "../config/siteLogs.js";
 import { discordErrorCode, findPanelMessage, panelNonce } from "./messageHistory.js";
 import { getMemberFamilies } from "./members.js";
 import { logWarning } from "../utils/logger.js";
-export function afkRoleId(family:ActiveFamily){if(family!=="MEMPHIS")throw Error("INVALID_FAMILY");const value=(process.env.MEMPHIS_HOLIDAY_ROLE_ID||process.env.FAMILY_HOLIDAY_ROLE_ID||"").trim();if(!/^\d{17,20}$/.test(value))throw Error("HOLIDAY_ROLE_NOT_CONFIGURED");return value;}
+export function afkRoleId(family:ActiveFamily){if(family!=="MEMPHIS")throw Error("INVALID_FAMILY");const value=process.env.MEMPHIS_HOLIDAY_ROLE_ID?.trim() || process.env.FAMILY_HOLIDAY_ROLE_ID?.trim() || "";if(!/^\d{17,20}$/.test(value))throw Error("HOLIDAY_ROLE_NOT_CONFIGURED");return value;}
 export function afkPanel() {
   const container = new ContainerBuilder().setAccentColor(0x2dd4bf)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent("# Отпуск\n> Здесь можно оформить отпуск с указанием причины и даты окончания."))
@@ -50,7 +50,24 @@ async function updateVacationPanel(channel: TextChannel, botId: string) {
     catch (error) { if (!discordErrorCode(error, 10008)) throw error; }
   }
 }
-export async function checkAfkRole(guild:Guild,roles:FamilyRoleIds,user:string,family:ActiveFamily){try{const roleId=afkRoleId(family);if(Object.values(roles).includes(roleId))return {code:"ROLE_UNAVAILABLE"};const [member,role,me]=await Promise.all([guild.members.fetch({user,force:true}),guild.roles.fetch(roleId),guild.members.fetchMe()]);if(!getMemberFamilies(member,roles).includes(family))return {code:"WRONG_FAMILY"};if(!role||role.managed||role.id===guild.id||!role.editable||!me.permissions.has(PermissionFlagsBits.ManageRoles)||role.comparePositionTo(me.roles.highest)>=0)return {code:"ROLE_UNAVAILABLE"};return {code:"OK",roleId};}catch{return {code:"ROLE_UNAVAILABLE"};}}
+export async function checkAfkRole(guild: Guild, roles: FamilyRoleIds, user: string, family: ActiveFamily) {
+  try {
+    const roleId = afkRoleId(family);
+    if (Object.values(roles).includes(roleId)) return { code: "HOLIDAY_ROLE_INVALID" };
+    const [member, role, me] = await Promise.all([
+      guild.members.fetch({ user, force: true }), guild.roles.fetch(roleId, { force: true }), guild.members.fetchMe({ force: true }),
+    ]);
+    if (!getMemberFamilies(member, roles).includes(family)) return { code: "WRONG_FAMILY" };
+    if (!role || role.managed || role.id === guild.id) return { code: "HOLIDAY_ROLE_INVALID" };
+    if (!me.permissions.has(PermissionFlagsBits.ManageRoles)) return { code: "ROLE_PERMISSION" };
+    if (!role.editable || role.comparePositionTo(me.roles.highest) >= 0) return { code: "ROLE_HIERARCHY" };
+    return { code: "OK", roleId };
+  } catch (error) {
+    if (error instanceof Error && error.message === "HOLIDAY_ROLE_NOT_CONFIGURED") return { code: error.message };
+    if (error instanceof DiscordAPIError && error.code === 10007) return { code: "WRONG_FAMILY" };
+    return { code: "ROLE_UNAVAILABLE" };
+  }
+}
 type Sync={discordUserId:string;desired:string[];known:string[];grants:{family:ActiveFamily;roleId:string}[]};
 export async function syncAfkRoles(guild:Guild,roles:FamilyRoleIds,b:Sync){if(!b||!/^\d{17,20}$/.test(b.discordUserId)||!Array.isArray(b.desired)||!Array.isArray(b.known)||!Array.isArray(b.grants)||b.known.length>FAMILIES.length||b.desired.length>FAMILIES.length)throw Error("INVALID_INPUT");const allowed=new Set<string>();for(const f of FAMILIES){try{allowed.add(afkRoleId(f));}catch(error){if(error instanceof Error&&error.message==="HOLIDAY_ROLE_NOT_CONFIGURED")continue;throw error;}}if([...b.known,...b.desired].some(id=>!allowed.has(id)||Object.values(roles).includes(id))||b.desired.some(id=>!b.known.includes(id)))throw Error("INVALID_ROLE");let member;try{member=await guild.members.fetch({user:b.discordUserId,force:true});}catch(e){if(e instanceof DiscordAPIError&&e.code===10007)return {code:b.desired.length?"GRANT_FAILED":"OK"};throw e;}
  for(const g of b.grants){if(!FAMILIES.includes(g.family as typeof FAMILIES[number])||afkRoleId(g.family)!==g.roleId)return {code:"GRANT_FAILED"};if((await checkAfkRole(guild,roles,b.discordUserId,g.family)).code!=="OK")return {code:"GRANT_FAILED"};}
