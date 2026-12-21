@@ -217,7 +217,7 @@ function cleanupOperations(guild: Guild): CleanupOperations {
   };
 }
 
-async function cleanupChannel(kind: "text" | "voice", channelId: string | null, app: Application, categoryId: string, operations: CleanupOperations): Promise<CleanupOutcome> {
+async function cleanupChannel(kind: "text" | "voice", channelId: string | null, app: Pick<Application,"id"|"discordUserId"|"discordTextChannelId"|"discordVoiceChannelId">, categoryId: string, operations: CleanupOperations): Promise<CleanupOutcome> {
   logInfo(`[Application] ${kind} id ${channelId ? "present" : "missing"}.`);
   if (!channelId) return "already_absent";
   let channel: CleanupChannel | null;
@@ -233,7 +233,7 @@ async function cleanupChannel(kind: "text" | "voice", channelId: string | null, 
   catch (error) { throw new CleanupError(permissionError(error) ? "MISSING_PERMISSIONS" : "CHANNEL_DELETE_FAILED"); }
 }
 
-export async function cleanupApplicationChannels(app: Application, categoryId: string, operations: CleanupOperations): Promise<CleanupResult> {
+export async function cleanupApplicationChannels(app: Pick<Application,"id"|"discordUserId"|"discordTextChannelId"|"discordVoiceChannelId">, categoryId: string, operations: CleanupOperations): Promise<CleanupResult> {
   logInfo(`[Application] cleanup started. Application: ${app.id}.`);
   try {
     const text = await cleanupChannel("text", app.discordTextChannelId, app, categoryId, operations);
@@ -247,7 +247,7 @@ export async function cleanupApplicationChannels(app: Application, categoryId: s
   }
 }
 
-async function cleanupDiscordApplicationChannels(guild: Guild, config: ApplicationConfig, app: Application): Promise<CleanupResult> {
+export async function cleanupDiscordApplicationChannels(guild: Guild, config: Pick<ApplicationConfig,"callCategoryId">, app: Pick<Application,"id"|"discordUserId"|"discordTextChannelId"|"discordVoiceChannelId">): Promise<CleanupResult> {
   if (app.discordVoiceChannelId && !config.callCategoryId) throw new CleanupError("CHANNEL_OWNERSHIP_MISMATCH");
   return cleanupApplicationChannels(app, config.callCategoryId ?? "", cleanupOperations(guild));
 }

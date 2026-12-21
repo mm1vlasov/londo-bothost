@@ -308,7 +308,7 @@ async function start(): Promise<void> {
         const internalApiSecret = loadInternalApiSecret();
         afkManager = siteLogConfig ? new AfkManager(guild, siteLogConfig, config.roles) : null;
         if (siteLogConfig) startDiscordCheckRetention(siteLogConfig);
-        notifications = siteLogConfig ? new ApplicationNotifications(guild, siteLogConfig) : null;
+        notifications = siteLogConfig ? new ApplicationNotifications(guild, siteLogConfig, applicationConfig.callCategoryId) : null;
         factionRoles = siteLogConfig ? factionRolesManager(guild, siteLogConfig) : null;
         promotions = siteLogConfig ? promotionsManager(guild, siteLogConfig, config.roles, applicationConfig) : null;
         profileNicknames = siteLogConfig ? new ProfileNicknameSync(guild, siteLogConfig) : null;
