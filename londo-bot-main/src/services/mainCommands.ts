@@ -1,9 +1,11 @@
+import { games } from "./games.js";
 import { ApplicationCommandOptionType, ApplicationCommandType, PermissionFlagsBits, type ChatInputApplicationCommandData, type Guild } from "discord.js";
 
 import { logWarning } from "../utils/logger.js";
 
 const userOption = { name: "user", description: "Discord участник", type: ApplicationCommandOptionType.User, required: true } as const;
 const commands: ChatInputApplicationCommandData[] = [
+  ...games,
   { name: "setup-applications", description: "Опубликовать или обновить панель заявок" },
   { name: "setup-leaderboard", description: "Создать или обновить лидерборд" },
   { name: "test-welcome", description: "Проверить welcome-сообщение" },
@@ -23,7 +25,7 @@ export async function registerMainCommands(guild: Guild): Promise<void> {
   for (const command of commands) {
     // Promotions also accepts active site owners who have no Discord Administrator permission.
     const data = { type: ApplicationCommandType.ChatInput as const, options: [], ...command,
-      defaultMemberPermissions: command.name === "setup-promotions" ? null : PermissionFlagsBits.Administrator };
+      defaultMemberPermissions: command.name === "setup-promotions" || games.includes(command) ? null : PermissionFlagsBits.Administrator };
     const current = existing.find(item => item.type === data.type && item.name === data.name);
     try {
       if (!current) await guild.commands.create(data);

@@ -57,6 +57,8 @@ export class NicknameGuard {
     }
     if (actor?.discordUserId === botUserId) return;
     const ownerRole = process.env.OWNER_ROLE_ID?.trim();
+    const deputyRole = process.env.MEMPHIS_DEP_OWNER_ROLE_ID?.trim();
+    if (deputyRole && actor?.roleIds.has(deputyRole)) return;
     if (actor?.guildOwner || (ownerRole && actor?.roleIds.has(ownerRole))) return;
     if (actor && hasNicknameGuardExemption(actor.roleIds)) return;
     if (actor?.discordUserId === newMember.id && hasNicknameGuardExemption(newMember.roles.cache.keys())) return;
