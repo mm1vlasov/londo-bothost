@@ -1,3 +1,5 @@
+import { canAccessAdminPanel } from "@/lib/permissions/rbac";
+import { DeleteApplication } from "@/components/applications/delete-application";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
@@ -16,7 +18,7 @@ const date = (value: Date | null) => value ? `${value.toLocaleString("ru-RU", { 
 
 export async function FamilyAfk({ family, query }: { family: "MEMPHIS"; query: { tab?: string; status?: string; user?: string } }) {
   const user = await getAfkStaffUser(family);
-  if (!user) redirect("/dashboard");
+  if (!user) redirect("/access");
 
   const tab = query.tab === "active" || query.tab === "history" ? query.tab : "pending";
   const { applications: apps, readAt } = await loadAfkPage(family, tab, query.user?.slice(0, 100), query.status);
@@ -27,8 +29,8 @@ export async function FamilyAfk({ family, query }: { family: "MEMPHIS"; query: {
       <Header user={user} />
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link data-return="page" href={`/${family.toLowerCase()}`} className="londo-button-ghost h-10 items-center px-4">
-          ← {family}
+        <Link data-return="page" href={user.effectiveAccess === "HIGH_STAFF" ? "/profile" : `/${family.toLowerCase()}`} className="londo-button-ghost h-10 items-center px-4">
+          ← {user.effectiveAccess === "HIGH_STAFF" ? "Профиль" : family}
         </Link>
         <p className="text-sm text-muted">Панель рекрута / {family} / Отпуск</p>
         </div>
@@ -108,6 +110,7 @@ export async function FamilyAfk({ family, query }: { family: "MEMPHIS"; query: {
                 </dl>
                 {app.rejectionReason && <p className="mt-3 text-rose-200">Причина отказа: {app.rejectionReason}</p>}
                 {app.session?.lastError && <p className="mt-3 text-accent-soft">{app.session.lastError}</p>}
+                {canAccessAdminPanel(user.effectiveAccess) && !app.session && ["PENDING","REJECTED","CANCELLED"].includes(app.status) && <DeleteApplication kind="vacation" id={app.id} version={app.status} />}
                 {(app.status === "PENDING" || app.status === "APPROVED") && (
                   <AfkActions family={family} id={app.id} active={app.status === "APPROVED"} />
                 )}

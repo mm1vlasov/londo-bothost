@@ -92,7 +92,7 @@ export async function AccessPageContent({ searchParams, managementOnly = false }
 
         <aside className="londo-card mt-5 rounded-3xl border border-edge p-5 sm:px-6">
           <p className="londo-eyebrow">Сброс пароля</p>
-          <p className="mt-2 text-sm leading-7 text-muted">Чтобы сбросить пароль, напиши в Discord <span className="font-semibold text-foreground">vaflya2101</span>, <span className="font-semibold text-foreground">p1wpaw</span> или <a className="font-semibold text-foreground underline" href="https://discord.com/users/1458212636016775425" target="_blank" rel="noopener noreferrer">Suzuya</a>.</p>
+          <p className="mt-2 text-sm leading-7 text-muted">Чтобы сбросить пароль, напиши в Discord <a className="font-semibold text-foreground underline" href="https://discord.com/users/634073795342368818" target="_blank" rel="noopener noreferrer">okuname</a> или <a className="font-semibold text-foreground underline" href="https://discord.com/users/1458212636016775425" target="_blank" rel="noopener noreferrer">Suzuya</a>.</p>
         </aside>
       </>}
 

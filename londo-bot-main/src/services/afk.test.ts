@@ -96,3 +96,20 @@ test("overlapping vacation setup calls share one search and publication", async 
   await publishVacationPanel(f.channel, "bot");
   assert.equal(f.counts().edits, 1);
 });
+
+test("vacation role distinguishes missing permissions, hierarchy and invalid configuration", async () => {
+  const f = fixture();
+  const role = await f.guild.roles.fetch(roleId);
+  Object.assign(role!, {editable:false});
+  assert.equal((await checkAfkRole(f.guild,roles,user,"MEMPHIS")).code,"ROLE_HIERARCHY");
+  Object.assign(f.guild.members, {fetchMe:async()=>({permissions:{has:()=>false}})});
+  assert.equal((await checkAfkRole(f.guild,roles,user,"MEMPHIS")).code,"ROLE_PERMISSION");
+  const saved = process.env.MEMPHIS_HOLIDAY_ROLE_ID;
+  try {
+    process.env.MEMPHIS_HOLIDAY_ROLE_ID="bad";
+    assert.equal((await checkAfkRole(f.guild,roles,user,"MEMPHIS")).code,"HOLIDAY_ROLE_NOT_CONFIGURED");
+  } finally {
+    if (saved === undefined) delete process.env.MEMPHIS_HOLIDAY_ROLE_ID;
+    else process.env.MEMPHIS_HOLIDAY_ROLE_ID=saved;
+  }
+});

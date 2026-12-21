@@ -23,6 +23,16 @@ function readAnswer(value: unknown, maxLength: number): string | null {
   return text && text.length <= maxLength ? text : null;
 }
 
+// Legacy applications can lack fields now required by the submission form.
+export function applicationIdentity(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const a = value as Record<string, unknown>;
+  const [name, id] = typeof a.gameNicknameStatic === "string" ? a.gameNicknameStatic.split("|") : [];
+  const gameNickname = readAnswer(a.gameNickname, 32) ?? readAnswer(name, 32);
+  const staticId = readAnswer(a.staticId, 30) ?? readAnswer(id, 30);
+  return staticId ? { gameNickname, staticId } : null;
+}
+
 export function parseApplicationAnswers(value: unknown): ApplicationAnswers | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return null;

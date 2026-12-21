@@ -56,6 +56,8 @@ export class NicknameGuard {
       this.logger.warn(`[NICKNAME_GUARD] Audit log lookup unavailable for ${discordUserId}: ${error instanceof Error ? error.name : "unknown error"}`);
     }
     if (actor?.discordUserId === botUserId) return;
+    const ownerRole = process.env.OWNER_ROLE_ID?.trim();
+    if (actor?.guildOwner || (ownerRole && actor?.roleIds.has(ownerRole))) return;
     if (actor && hasNicknameGuardExemption(actor.roleIds)) return;
     if (actor?.discordUserId === newMember.id && hasNicknameGuardExemption(newMember.roles.cache.keys())) return;
 

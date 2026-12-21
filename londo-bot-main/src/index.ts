@@ -203,7 +203,7 @@ async function start(): Promise<void> {
       }
     }
     if (!oldMember.partial && !newMember.partial) {
-      void nicknameGuard.handleUpdate(oldMember, newMember, config.roles, () => resolveNicknameActor(newMember.guild, newMember.id), client.user?.id ?? null);
+      void nicknameGuard.handleUpdate(oldMember, newMember, config.roles, () => resolveNicknameActor(newMember.guild, newMember.id, newMember.nickname), client.user?.id ?? null);
     }
     if (voiceTracker && newMember.voice.channelId && (oldMember.partial || newMember.partial || oldMember.roles.cache.has(config.roles.fam) !== newMember.roles.cache.has(config.roles.fam))) {
       void voiceTracker.reconcile(voiceCandidates(newMember.guild));

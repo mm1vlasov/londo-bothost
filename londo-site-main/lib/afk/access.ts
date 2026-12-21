@@ -1,2 +1,8 @@
-// Vacation review follows the approved, PIN-verified staff scope for each family.
-export { getApplicationStaffUser as getAfkStaffUser, canManageApplications as canManageAfk } from "@/lib/applications/access";
+import { getCurrentUser } from "@/lib/auth/session";
+import { canManageAfk } from "./policy";
+export { canManageAfk };
+
+export async function getAfkStaffUser(family: string) {
+  const user = await getCurrentUser();
+  return canManageAfk(user, family) ? user : null;
+}

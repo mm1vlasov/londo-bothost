@@ -1,3 +1,5 @@
+import { canAccessAdminPanel } from "@/lib/permissions/rbac";
+import { DeleteApplication } from "@/components/applications/delete-application";
 import { CheckDialog } from "@/components/discord-checks/check-dialog";
 import { ApplicationEditor } from "@/components/applications/application-editor";
 import { ApplicationEditHistory } from "@/components/applications/application-edit-history";
@@ -89,6 +91,7 @@ export default async function ApplicationDetailsPage({
 
           {application.rejectionReason ? <section className="mt-5 rounded-2xl border border-rose-300/15 bg-rose-300/[0.05] p-4"><h2 className="text-sm font-medium text-rose-100">Причина отклонения</h2><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-rose-100/80">{application.rejectionReason}</p></section> : null}
           {canManageApplications(user, family) ? <ApplicationActions applicationId={application.id} family={slug} status={application.status} acceptancePending={acceptancePending} interviewPending={interviewPending} claimedByUserId={application.claimedByUserId} currentUserId={user.id} claimedByName={application.claimedBy?.displayName} /> : null}
+          {canAccessAdminPanel(user.effectiveAccess) && !application.operationLock && <DeleteApplication kind="join" id={application.id} version={application.updatedAt.toISOString()} />}
           <CheckDialog applicationId={application.id} finalized={!isEditableApplicationStatus(application.status)} />
           {isEditableApplicationStatus(application.status) && !acceptancePending && !interviewPending && answers ? <ApplicationEditor applicationId={application.id} family={slug} answers={answers} /> : null}
         </section>

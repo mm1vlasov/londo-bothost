@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isValidDiscordApplicationNickname, parseApplicationAnswers } from "./answers";
+import { applicationIdentity, isValidDiscordApplicationNickname, parseApplicationAnswers } from "./answers";
 
 const answers = {
   gameNickname: "a".repeat(26),
@@ -24,4 +24,10 @@ test("legacy combined nickname is split once when an older application is accept
   assert.equal(parsed.gameNickname, "Roma North");
   assert.equal(parsed.staticId, "1234");
   assert.equal(parsed.gameNicknameStatic, "Roma North | 1234");
+});
+
+test("identity survives legacy or incomplete application fields",()=>{
+  assert.deepEqual(applicationIdentity({gameNicknameStatic:"Name | 00012"}),{gameNickname:"Name",staticId:"00012"});
+  assert.equal(applicationIdentity({staticId:" 29040 "})?.staticId,"29040");
+  assert.equal(applicationIdentity({gameNickname:"Name"}),null);
 });
