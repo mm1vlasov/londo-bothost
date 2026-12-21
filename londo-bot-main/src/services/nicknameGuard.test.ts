@@ -86,3 +86,24 @@ test("owner edits survive without a separate exemption, including the guild owne
     assert.equal(infos.length,0);
   } finally { NICKNAME_GUARD_EXEMPT_ROLE_IDS.add(owner); }
 });
+
+test("missing or unavailable audit evidence never triggers a blind restore", async()=>{
+  const {guard}=guardWithLogs();
+  let writes=0;
+  const target=member("Owner edit",[roles.fam],{setNickname:async()=>{writes++;}});
+  for(const lookup of [async()=>null,async()=>{throw Error("Discord unavailable");}]) {
+    await guard.handleUpdate(member("Old",[roles.fam]),target,roles,lookup);
+  }
+  assert.equal(writes,0);
+});
+
+test("a late audit response cannot undo a newer edit", async()=>{
+  const {guard}=guardWithLogs();
+  let writes=0;
+  const target=member("Attempt",[roles.fam],{setNickname:async()=>{writes++;}});
+  await guard.handleUpdate(member("Old",[roles.fam]),target,roles,async()=>{
+    Object.assign(target,{nickname:"Newer owner edit"});
+    return {discordUserId:targetId, roleIds:new Set<string>()};
+  });
+  assert.equal(writes,0);
+});
