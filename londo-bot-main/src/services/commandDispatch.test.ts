@@ -42,17 +42,19 @@ test("the main process answers published commands while optional startup is pend
     await fetching;
     // Wait for the independent command registration task's microtasks.
     await setImmediate();
-    assert.equal(registered.size, 10);
+    assert.equal(registered.size, 12);
     async function invoke(commandName: string, admin: boolean, server = guildId) {
       const responses: string[] = [];
       let deferred = false;
-      const interaction = { guildId: server, commandName, memberPermissions: { has: () => admin },
+      const interaction = { guildId: server, commandName, options: {getInteger:()=>null,getString:()=>null}, memberPermissions: { has: () => admin },
         guild: {}, member: { guild: {}, user: { bot: false } },
         isRepliable: () => true, isChatInputCommand: () => true,
         isButton: () => false, isStringSelectMenu: () => false, isModalSubmit: () => false,
         get deferred() { return deferred; }, get replied() { return responses.length > 0; },
         async reply(p: { flags?: number; ephemeral?: boolean; content: string }) {
-          assert.ok(!deferred && !responses.length && (p.flags === MessageFlags.Ephemeral || p.ephemeral));
+          assert.ok(!deferred && !responses.length);
+          if (["монетка","кости"].includes(commandName)) assert.ok(!p.flags && !p.ephemeral);
+          else assert.ok(p.flags === MessageFlags.Ephemeral || p.ephemeral);
           responses.push(p.content);
         },
         async deferReply(p: { flags: number }) { assert.ok(!deferred && !responses.length); assert.equal(p.flags, MessageFlags.Ephemeral); deferred = true; },
@@ -65,7 +67,9 @@ test("the main process answers published commands while optional startup is pend
       for (const admin of [false, true]) {
         const result = await invoke(name, admin);
         assert.equal(result.length, 1, name);
-        if (name !== "setup-promotions" && !admin) assert.match(result[0], /администратор/i);
+        if (name === "монетка") assert.match(result[0], /Орёл|Решка/);
+        else if (name === "кости") assert.match(result[0], /[1-6] \+ [1-6] =/);
+        else if (name !== "setup-promotions" && !admin) assert.match(result[0], /администратор/i);
         else assert.doesNotMatch(result[0], /Не удалось обработать действие/);
       }
     }

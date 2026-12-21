@@ -16,6 +16,7 @@ import { getFamilyRoster } from "./services/members.js";
 import { FamilyExitHandler } from "./services/familyExit.js";
 import { ensureApplicationPanel, handleApplicationInteraction, publishApplicationPanel } from "./services/applicationPanel.js";
 import { registerMainCommands } from "./services/mainCommands.js";
+import { playGame } from "./services/games.js";
 import { bootstrapInternalApi } from "./services/internalApiBootstrap.js";
 import { sendLogBatch } from "./services/siteLogs.js";
 import { DiscordEventJournal } from "./services/eventJournal.js";
@@ -338,6 +339,9 @@ async function start(): Promise<void> {
           if (notifications && await notifications.handleInteraction(interaction)) return;
           if (interaction.isChatInputCommand()) {
             switch (interaction.commandName) {
+              case "монетка":
+              case "кости":
+                return await playGame(interaction);
               case "setup-applications":
                 return await publishApplicationPanel(interaction, applicationConfig?.applicationChannelId ?? null);
               case "setup-leaderboard":

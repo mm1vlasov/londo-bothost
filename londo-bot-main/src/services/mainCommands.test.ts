@@ -31,11 +31,11 @@ test("main registration preserves other commands and only writes changed definit
   });
   const guild = await client.guilds.fetch(guildId);
   await registerMainCommands(guild);
-  assert.deepEqual(writes.length, 9);
+  assert.deepEqual(writes.length, 11);
   assert.ok(writes.includes("POST test-stream"));
   failFirstCreate = false;
   await registerMainCommands(guild);
-  assert.equal(writes.length, 10);
+  assert.equal(writes.length, 12);
   assert.equal(writes.at(-1), "POST setup-applications");
   assert.ok(writes.includes("PATCH setup-guide"));
   assert.equal(stored.get("10")?.name, "status");
@@ -43,6 +43,7 @@ test("main registration preserves other commands and only writes changed definit
   const owned = [...stored.values()].filter(c => c.type === ApplicationCommandType.ChatInput && c.name !== "status");
   assert.equal(owned.filter(c => c.default_member_permissions === "8").length, 9);
   assert.equal(owned.find(c => c.name === "setup-promotions")?.default_member_permissions, null);
+  for (const name of ["монетка","кости"]) assert.equal(owned.find(c => c.name === name)?.default_member_permissions, null);
   assert.deepEqual(owned.find(c => c.name === "twitch-add")?.options?.map(o => [o.name, o.type, "required" in o && o.required]), [["user", 6, true], ["login", 3, true]]);
   writes.length = 0;
   await registerMainCommands(guild);
