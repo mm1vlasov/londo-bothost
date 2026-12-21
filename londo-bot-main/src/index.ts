@@ -341,7 +341,7 @@ async function start(): Promise<void> {
             switch (interaction.commandName) {
               case "монетка":
               case "кости":
-                return await playGame(interaction);
+                return await playGame(interaction,siteLogConfig);
               case "setup-applications":
                 return await publishApplicationPanel(interaction, applicationConfig?.applicationChannelId ?? null);
               case "setup-leaderboard":

@@ -155,6 +155,8 @@ enum EconomyTransactionType {
 }
 
 enum EconomyTransactionReason {
+  GAME_STAKE
+  GAME_PAYOUT
   ADMIN_GRANT
   ADMIN_DEBIT
   ROULETTE_SPIN
@@ -165,6 +167,7 @@ enum EconomyTransactionReason {
 }
 
 enum EconomyTransactionSource {
+  DISCORD_GAME
   ADMIN
   ROULETTE
   VOICE_TRACKER
