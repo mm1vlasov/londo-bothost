@@ -4,15 +4,20 @@ import { useState } from "react";
 import { deleteApplication } from "@/lib/applications/delete";
 import { useRequestLock } from "@/components/use-request-lock";
 
-export function DeleteApplication({kind,id,version}:{kind:"join"|"vacation"|"promotion";id:string;version:string}) {
+export function DeleteApplication({kind,id,version,name,locked,tab}:{name?:string;locked?:boolean;tab?:string;kind:"join"|"vacation"|"promotion";id:string;version:string}) {
   const [busy,begin,end] = useRequestLock();
   const [message,setMessage] = useState("");
   async function remove() {
-    if (!window.confirm("Удалить заявку без возможности восстановления? Выданные роли и каналы Discord останутся без изменений.") || !begin(id)) return;
-    try { setMessage(await deleteApplication(kind,id,version)); }
+    const subject = name ? "заявку на вступление от «"+name+"»" : "заявку";
+    if (!window.confirm("Удалить "+subject+" без возможности восстановления? Выданные роли и каналы Discord останутся без изменений.") || !begin(id)) return;
+    try { setMessage(await deleteApplication(kind,id,version,tab)); }
     catch { setMessage("Не удалось удалить заявку. Обновите страницу и повторите попытку."); }
     finally { end(); }
   }
-  return <div className="mt-4"><button type="button" className="londo-button-ghost px-4 py-2 text-rose-300" disabled={busy} onClick={remove}>Удалить заявку</button>
+  return <div className={tab ? "max-w-full" : "mt-4"}>
+    <button type="button" className="londo-ui-button border-rose-400/40 text-rose-300" disabled={busy || locked} onClick={remove}>
+      {busy ? "Удаляем…" : "Удалить заявку"}
+    </button>
+    {locked && <p className="mt-1 text-xs text-muted">Удаление недоступно, пока бот обрабатывает заявку.</p>}
     {message && <p role="alert">{message}</p>}</div>;
 }

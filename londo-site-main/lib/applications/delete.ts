@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { canAccessAdminPanel } from "@/lib/permissions/rbac";
 
-export async function deleteApplication(kind: "join" | "vacation" | "promotion", id: string, version: string) {
+export async function deleteApplication(kind: "join" | "vacation" | "promotion", id: string, version: string, tab?: string) {
   const user = await getCurrentUser();
   if (!user || !canAccessAdminPanel(user.effectiveAccess) || !user.pinVerified) return "Недостаточно прав.";
   if (!["join", "vacation", "promotion"].includes(kind) || typeof id !== "string" || !id || typeof version !== "string") return "Некорректная заявка.";
@@ -29,5 +29,6 @@ export async function deleteApplication(kind: "join" | "vacation" | "promotion",
   if (!deleted) return "Заявка изменилась или уже обрабатывается. Обновите страницу.";
   const path = {join:"/applications/memphis", vacation:"/memphis/afk", promotion:"/memphis/promotions"}[kind];
   revalidatePath(path);
+  if (kind === "join" && (tab === "new" || tab === "call" || tab === "history")) redirect(path + "?tab=" + tab);
   redirect(path);
 }
