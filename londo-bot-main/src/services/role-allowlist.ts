@@ -1,30 +1,23 @@
 import { FAMILY_RANKS } from "../config/familyRanks.js";
 
 const rankIds = new Map(FAMILY_RANKS.map(rank => [rank.key, rank.roleId]));
-const shared = [
-  ["BABY_LONDO", 2],
-  ["YOUNG_LONDO", 3],
-  ["LONDO", 4],
-  ["LONDEST_LONDO", 6],
-  ["MAIN", 8],
-  ["ELITE", 9],
-] as const;
-
-function rankId(key: typeof shared[number][0]): string {
-  const roleId = rankIds.get(key);
-  if (!roleId) throw new Error(`Missing configured rank role: ${key}.`);
-  return roleId;
-}
+const targets = ["BABY_LONDO", "LONDO", "MEMPHIS_RECRUIT", "MAIN"] as const;
 
 export function promotionRoleAllowlist(family: unknown): readonly { roleId: string; order: number }[] {
-  if (family !== "MEMPHIS") return [];
-  const recruitId = rankIds.get("MEMPHIS_RECRUIT");
-  if (!recruitId || !/^\d{17,20}$/.test(recruitId)) throw new Error("Missing or invalid configured Recruit role for MEMPHIS.");
-  return [
-    ...shared.slice(0, 3).map(([key, order]) => ({ roleId: rankId(key), order })),
-    { roleId: recruitId, order: 5 },
-    ...shared.slice(3).map(([key, order]) => ({ roleId: rankId(key), order })),
-  ];
+  if (family !== "MEMPHIS" || !rankIds.size) return [];
+  return targets.map((key,index) => {
+    const roleId = rankIds.get(key);
+    if (!roleId) throw new Error(`Missing configured rank role: ${key}.`);
+    return {roleId, order:index+1};
+  });
+}
+
+export function isRecruitRole(id: string) {
+  return id === rankIds.get("MEMPHIS_RECRUIT");
+}
+
+export function canTakeRecruit(roles: readonly string[]) {
+  return FAMILY_RANKS.some(rank => rank.priority >= 4 && !isRecruitRole(rank.roleId) && roles.includes(rank.roleId));
 }
 
 export function isPromotionRoleAllowed(family: unknown, roleId: unknown): boolean {
@@ -41,4 +34,11 @@ export function filterPromotionRoles<T extends { id: string }>(roles: readonly T
     const role = roles.find(candidate => candidate.id === allowed.roleId);
     return role ? [role] : [];
   });
+}
+
+export function replacesHigherRank(target: string, roles: readonly string[]) {
+  const base = ["NEWBIE","BABY_LONDO","LONDO","MAIN","ELITE","LEGEND"];
+  const rank = FAMILY_RANKS.find(r => r.roleId === target);
+  return Boolean(rank && base.includes(rank.key) && FAMILY_RANKS.some(r =>
+    base.includes(r.key) && r.priority > rank.priority && roles.includes(r.roleId)));
 }

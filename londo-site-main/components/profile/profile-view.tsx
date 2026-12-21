@@ -47,7 +47,7 @@ export function ProfileBadges({ badges }: { badges: string[] }) {
   if (!badges.length) return null;
   return <div className="ld-profile-view-badges" aria-label="Бейджи участника">{badges.map(b => <span key={b} className="ld-profile-view-badge" tabIndex={0} data-badge={b} aria-label={`Бейдж ${b}`}>
     {familyArt[b] ? <Image src={familyArt[b]} alt="" width={22} height={22} /> : b === "LND" ? <Image src="/branding/londo-logo.png" alt="" width={22} height={22} /> : <span className="ld-profile-view-badgeSymbol" aria-hidden="true">{b === "КУРАТОР РЕКРУТОВ" ? "★" : ["MAIN","LEGEND","ELITE"].includes(b) ? "✦" : b === "OWNER" ? "♜" : "L"}</span>}
-    <span>{b === "LND" ? "LONDO" : b === "КУРАТОР РЕКРУТОВ" ? "Chief Recruit" : b}</span><span className="ld-profile-view-tooltip">{b === "LND" ? "Участник семьи LONDO" : b === "MAIN" ? "Основной ранг · Main" : b}</span>
+    <span>{b === "LND" ? "LONDO" : b === "КУРАТОР РЕКРУТОВ" ? "Londest Recruit" : b}</span><span className="ld-profile-view-tooltip">{b === "LND" ? "Участник семьи LONDO" : b === "MAIN" ? "Основной ранг · Main" : b}</span>
   </span>)}</div>;
 }
 

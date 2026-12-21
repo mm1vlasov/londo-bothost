@@ -5,11 +5,11 @@ import { mainRankCleanup, MAIN_RANK_ROLE_IDS } from "./main-ranks.js";
 import { FAMILY_RANKS } from "../config/familyRanks.js";
 import { Collection, type Guild } from "discord.js";
 const role=(key:string)=>FAMILY_RANKS.find(r=>r.key===key)!.roleId;
-const steps=[["NEWBIE","BABY_LONDO"],["NEWBIE","LONDO"],["BABY_LONDO","YOUNG_LONDO"],["YOUNG_LONDO","LONDO"],["LONDO","MEMPHIS_RECRUIT"],["MEMPHIS_RECRUIT","LONDEST_LONDO"],["LONDEST_LONDO","MAIN"]];
+const steps=[["NEWBIE","BABY_LONDO"],["NEWBIE","LONDO"],["BABY_LONDO","LONDO"],["LONDO","MAIN"],["BABY_LONDO","MAIN"]];
 function fixture(keys:string[],target:string,family:"MEMPHIS"="MEMPHIS"){
  const held=new Set(keys),events:string[]=[];
  const ops={has:async(id:string)=>held.has(id),add:async(id:string)=>{events.push("add:"+id);held.add(id);},remove:async(id:string)=>{events.push("remove:"+id);held.delete(id);}};
- const plan={discordUserId:"user",family,targetRoleId:target,removeRoleIds:[]};
+ const plan={discordUserId:"user",family,targetRoleId:target,removeRoleIds:[] as string[]};
  return {held,events,ops,plan,cleanup:mainRankCleanup(family,target,false)};
 }
 for(const [from,to] of steps)test(from+" -> "+to,async()=>{
@@ -21,7 +21,7 @@ test("all old ranks removed, unrelated roles preserved, repeat does not duplicat
  const other=[role("OWNER"),role("MEMPHIS_HIGH_STAFF"),"fam","memphis","legacy-family-role","vacation","afk","media","decorative","integration"];
  const target=role("MAIN"),f=fixture([...MAIN_RANK_ROLE_IDS,...other],target);
  assert.equal(await applyRolePlan(f.plan,f.ops,f.cleanup),"APPLIED");
- assert.deepEqual(new Set(f.held),new Set([target,...other]));
+ assert.deepEqual(new Set(f.held),new Set([target,role("MEMPHIS_RECRUIT"),...other]));
  assert.ok(!f.events.some(e=>e.startsWith("add:")));const count=f.events.length;
  assert.equal(await applyRolePlan(f.plan,f.ops,f.cleanup),"APPLIED");assert.equal(f.events.length,count);
 });
@@ -62,5 +62,14 @@ test("manager repairs legacy empty plan, ignores removePreviousRank and preserve
  }
  const manager=new Manager(guild,{siteUrl:"https://example.invalid",apiSecret:"test"},{fam:"fam",memphis:"memphis"},{staffRoleIds:{MEMPHIS:[]},acceptRoleIds:{MEMPHIS:[]},applicationChannelId:"channel",callCategoryId:"category",port:3101});
  const original=globalThis.fetch;globalThis.fetch=async()=>new Response("{}");
- try{assert.equal((await manager.apply("app")).outcome,"APPLIED");assert.deepEqual(new Set(held.keys()),new Set([target,position,"fam","memphis"]));assert.deepEqual(new Set(settlements[0].removedRoleIds as string[]),new Set([role("NEWBIE"),role("MEMPHIS_RECRUIT")]));assert.equal((await manager.apply("app")).outcome,"APPLIED");assert.deepEqual(settlements[1].removedRoleIds,[]);}finally{globalThis.fetch=original;}
+ try{assert.equal((await manager.apply("app")).outcome,"APPLIED");assert.deepEqual(new Set(held.keys()),new Set([target,position,"fam","memphis",role("MEMPHIS_RECRUIT")]));assert.deepEqual(new Set(settlements[0].removedRoleIds as string[]),new Set([role("NEWBIE")]));assert.equal((await manager.apply("app")).outcome,"APPLIED");assert.deepEqual(settlements[1].removedRoleIds,[]);}finally{globalThis.fetch=original;}
+});
+
+for (const base of ["LONDO","MAIN"]) test("Recruit preserves "+base+" even with a legacy cleanup plan",async()=>{
+ const target=role("MEMPHIS_RECRUIT"), f=fixture([role(base)],target);
+ f.plan.removeRoleIds=[role(base)];
+ assert.equal(await applyRolePlan(f.plan,f.ops,f.cleanup),"APPLIED");
+ assert.deepEqual([...f.held],[role(base),target]);
+ await f.ops.remove(target);
+ assert.deepEqual([...f.held],[role(base)]);
 });

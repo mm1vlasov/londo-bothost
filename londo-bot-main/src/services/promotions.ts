@@ -2,7 +2,7 @@ import { assertNotLeaderboard, isLeaderboardMessage } from "./leaderboardMessage
 import { applicationSiteUrl } from "./applicationPanel.js";
 import { discordErrorCode, findPanelMessage, panelNonce } from "./messageHistory.js";
 import { mainRankCleanup, MAIN_RANK_ROLE_IDS } from "./main-ranks.js";
-import { isPromotionRoleAllowed, assertPromotionRoleAllowed, filterPromotionRoles } from "./role-allowlist.js";
+import { replacesHigherRank, canTakeRecruit, isRecruitRole, isPromotionRoleAllowed, assertPromotionRoleAllowed, filterPromotionRoles } from "./role-allowlist.js";
 import {mkdir,readFile,rename,writeFile} from "node:fs/promises";
 import {dirname,resolve} from "node:path";
 import {ActionRowBuilder,ButtonBuilder,ButtonStyle,ChannelType,ContainerBuilder,ComponentType,EmbedBuilder,escapeMarkdown,MessageFlags,ModalBuilder,PermissionFlagsBits,TextDisplayBuilder,TextInputBuilder,TextInputStyle,type Guild,type Interaction,type Message,type Role} from "discord.js";
@@ -75,7 +75,9 @@ export class PromotionsManager {
  async apply(id:string){return this.serial("application:"+id,async()=>{
  const {plan}=await this.request<{plan:RolePlan}>({operation:"PLAN",id});return this.serial("member:"+plan.discordUserId,async()=>{
  let outcome:"APPLIED"|"RETRY"="RETRY";const removedRoleIds=new Set<string>();
- try {const catalog=await this.catalog();const rank=catalog.ranks.find(r=>r.discordRoleId===plan.targetRoleId&&r.family===plan.family&&r.isActive&&!r.deletedAt);if(!rank)throw new Error("Target configuration unavailable");await this.check(plan.discordUserId,plan.targetRoleId,plan.family);const protectedIds=protectedPromotionRoles(this.roles,this.applications);
+ try {const catalog=await this.catalog();const rank=catalog.ranks.find(r=>r.discordRoleId===plan.targetRoleId&&r.family===plan.family&&r.isActive&&!r.deletedAt);if(!rank)throw new Error("Target configuration unavailable");const live=await this.check(plan.discordUserId,plan.targetRoleId,plan.family);
+ if(replacesHigherRank(plan.targetRoleId,live.roleIds)) throw new Error("У участника уже есть более высокий ранг.");
+ if(isRecruitRole(plan.targetRoleId)&&!live.owned&&!canTakeRecruit(live.roleIds))throw new Error("Recruit доступен с ранга Londo.");const protectedIds=protectedPromotionRoles(this.roles,this.applications);
  const cleanupRoleIds=mainRankCleanup(plan.family,plan.targetRoleId,rank.isPosition,catalog.ranks.filter(r=>r.isPosition).map(r=>r.discordRoleId));
  const validateRemoval=async(roleId:string)=>{const role=await this.guild.roles.fetch(roleId);if(!role||!safePromotionRole(role,this.guild.id,protectedIds))throw new Error("Old rank unavailable");};
  const member=await this.guild.members.fetch({user:plan.discordUserId,force:true});outcome=await applyRolePlan(plan,{has:async roleId=>(await this.guild.members.fetch({user:plan.discordUserId,force:true})).roles.cache.has(roleId),add:async roleId=>{await member.roles.add(roleId,`Promotion ${id}`);},remove:async roleId=>{await validateRemoval(roleId);await member.roles.remove(roleId,`Promotion ${id}`);removedRoleIds.add(roleId);}},cleanupRoleIds);

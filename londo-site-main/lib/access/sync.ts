@@ -25,7 +25,7 @@ export async function syncDiscordAccess(input: AccessObservation) {
     let curatorGrantRemoved = false;
 
     const activeRole = activeGrant && ROLE_ORDER[activeGrant.role] > ROLE_ORDER[user.role] ? activeGrant.role : user.role;
-    if (curatorPresent && familyAccess.MEMPHIS === "CURATOR" && activeRole !== "OWNER" && ROLE_ORDER[activeRole] <= ROLE_ORDER.CURATOR) {
+    if (curatorPresent && (familyAccess.MEMPHIS === "CURATOR" || familyAccess.MEMPHIS === "HIGH_STAFF") && ROLE_ORDER[activeRole] <= ROLE_ORDER.HIGH_STAFF) {
       if (user.role !== "CURATOR") {
         await tx.user.update({ where: { id: user.id }, data: { role: "CURATOR" } });
         await tx.auditLog.create({ data: { action: "ACCESS_CURATOR_ROLE_APPLIED", targetType: "User", targetId: user.id, metadata: { previousRole: user.role, trigger: observation.trigger } } });

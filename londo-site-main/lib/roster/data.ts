@@ -10,7 +10,7 @@ import { formatBirthdayLabel } from "@/lib/profile/birthday";
 import { rosterIdentity } from "./profile-identity";
 
 export type RosterEntry = { rankRoleId?:string|null; rankColor?:string; afkUntil?: string | null; balance: string | null; birthday: string | null; discordDisplayName: string; discordUserId: string; profileId: string; gameNickname: string | null; rankDisplayName: string | null; rankPriority: number | null; staticId: string | null; totalVoiceSeconds: bigint | null; username: string };
-const rankPriorityByRoleId = new Map(FAMILY_RANKS.map(rank => [rank.roleId, rank.key === "ELITE" ? 6.2 : rank.key === "LEGEND" ? 6.1 : rank.priority]));
+const rankPriorityByRoleId = new Map(FAMILY_RANKS.map(rank => [rank.roleId, rank.priority]));
 
 /** Reads the current bot-synchronized roster, highest configured rank first. */
 export async function getFamilyRoster(family: Family, viewer?: {discordId: string; effectiveAccess: EffectiveAccess}): Promise<RosterEntry[]> {

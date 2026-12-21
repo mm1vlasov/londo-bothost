@@ -28,7 +28,7 @@ function member(roleIds: string[], id = "926534588023590922", roleNames: Record<
 }
 
 test("rank resolver honors the configured Memphis hierarchy chain", () => {
-  const memphis = ["OWNER", "MEMPHIS_DEP_OWNER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT", "MEMPHIS_RECRUIT", "ELITE", "LEGEND", "MAIN", "LONDEST_LONDO", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"];
+  const memphis = ["OWNER", "MEMPHIS_DEP_OWNER", "MEMPHIS_HIGH_STAFF", "ELITE", "LEGEND", "MEMPHIS_CUR_RECRUIT", "MAIN", "MEMPHIS_RECRUIT", "LONDO", "LONDEST_LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"];
   for (const [index, key] of memphis.entries()) assert.equal(resolveFamilyRank(member(memphis.slice(index).map(rank)), "MEMPHIS")?.key, key);
 });
 
@@ -68,10 +68,19 @@ test("a recognized role name overrides a stale ID that used to belong to another
   assert.equal(resolveFamilyRank(member([ownerId], "renamed", { [ownerId]: "Dep.Owner" }), "MEMPHIS")?.key, "MEMPHIS_DEP_OWNER");
 });
 
-test("Elite precedes Legend and Main and Chief Recruit stays visible alongside staff", () => {
+test("Elite precedes Legend and Main and Londest Recruit stays visible alongside staff", () => {
   const resolve = (...keys: string[]) => resolveFamilyRank(member(keys.map(rank)), "MEMPHIS");
   assert.equal(resolve("MAIN", "ELITE")?.label, "Elite");
   assert.equal(resolve("MAIN", "ELITE", "LEGEND")?.label, "Elite");
   assert.equal(resolve("MAIN", "LEGEND")?.label, "Legend");
-  assert.equal(resolve("MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT")?.label, "High Staff (MEM) · Chief Recruit");
+  assert.equal(resolve("MEMPHIS_HIGH_STAFF", "MEMPHIS_CUR_RECRUIT")?.label, "High Staff (MEM) · Londest Recruit");
+});
+
+test("removing the Recruit position exposes the retained family rank",()=>{
+ const resolve=(...keys:string[])=>resolveFamilyRank(member(keys.map(rank)),"MEMPHIS");
+ assert.equal(resolve("LONDO","MEMPHIS_RECRUIT")?.key,"MEMPHIS_RECRUIT");
+ assert.equal(resolve("LONDO")?.key,"LONDO");
+ assert.equal(resolve("MAIN","MEMPHIS_RECRUIT")?.label,"Main · Recruit (MEM)");
+ assert.equal(resolve("MAIN")?.label,"Main");
+ assert.equal(resolve("MAIN","MEMPHIS_CUR_RECRUIT")?.label,"Londest Recruit");
 });
