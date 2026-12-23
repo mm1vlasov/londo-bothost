@@ -196,8 +196,5 @@ export async function rerollGiveaway(id: string, position: number, actorUserId: 
 }
 
 export function isFamilyEligible(family: GiveawayFamily, roles: { fam: string; memphis: string }, roleIds: Set<string>): boolean {
-  if (!roleIds.has(roles.fam)) return false;
-  if (family === "MEMPHIS") return roleIds.has(roles.memphis);
-  if (family === "PHOENIX") return false;
-  return true;
+  return family === "ALL" || (family === "MEMPHIS" && roleIds.has(roles.fam) && roleIds.has(roles.memphis));
 }

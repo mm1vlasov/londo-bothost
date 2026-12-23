@@ -65,3 +65,12 @@ test("giveaway worker and concurrent entry on PostgreSQL", { skip: !url }, async
     await db.$disconnect();
   }
 });
+
+test("public giveaways admit guild members while Memphis requires both roles", async () => {
+  const {isFamilyEligible} = await import("./data");
+  const roles = {fam:"fam",memphis:"mem"};
+  assert.equal(isFamilyEligible("ALL",roles,new Set()),true);
+  assert.equal(isFamilyEligible("MEMPHIS",roles,new Set(["mem"])),false);
+  assert.equal(isFamilyEligible("MEMPHIS",roles,new Set(["mem","fam"])),true);
+  assert.equal(isFamilyEligible("PHOENIX",roles,new Set(["fam"])),false);
+});

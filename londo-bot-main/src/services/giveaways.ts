@@ -1,7 +1,7 @@
 import { assertNotLeaderboard } from "./leaderboardMessage.js";
 import { findBotMessage } from "./messageHistory.js";
 import { createHash, randomInt } from "node:crypto";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits, type Guild, type Interaction, type Message, type TextBasedChannel } from "discord.js";
+import { ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, SeparatorBuilder, TextDisplayBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, PermissionFlagsBits, type Guild, type Interaction, type Message, type TextBasedChannel } from "discord.js";
 import type { SiteLogConfig } from "../config/siteLogs.js";
 import type { FamilyRoleIds } from "../types/family.js";
 import { logWarning } from "../utils/logger.js";
@@ -19,33 +19,65 @@ function mentionRole(giveaway: GiveawayPayload, roles: FamilyRoleIds): string | 
 }
 function currentWinners(giveaway: GiveawayPayload) { return giveaway.winners.filter((winner) => !winner.isRerolled).sort((a, b) => a.position - b.position); }
 
-function accessLabel(giveaway: GiveawayPayload): string {
-  if (giveaway.requiredRoleId) return `<@&${giveaway.requiredRoleId}>`;
-  if (giveaway.family === "MEMPHIS") return "Memphis";
-  return "Все участники FAM";
+function accessLabel(g: GiveawayPayload) {
+  const access = g.family === "MEMPHIS" ? ["FAM", "Memphis"] : [];
+  if (g.requiredRoleId) access.push(`<@&${g.requiredRoleId}>`);
+  return access.join(" + ") || "@everyone";
 }
-function safeConditions(value: string): string { return value.replace(/@(everyone|here)/gi, "@\u200b$1"); }
-function plainDate(iso: string): string { return new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); }
-export function buildGiveawayMessage(giveaway: GiveawayPayload, roles: FamilyRoleIds) {
-  const winners = currentWinners(giveaway);
-  const status = giveaway.status;
-  const statusText = status === "ACTIVE" ? `🟢 Активен • до конца ${discordTimestamp(giveaway.endsAt, "R")}` : status === "ENDED" ? "🔴 Завершён" : status === "CANCELLED" ? "⚫ Отменён" : "📝 Черновик";
-  const closingAt = status === "ENDED" && giveaway.endedAt ? giveaway.endedAt : giveaway.endsAt;
-  const info = [`Статус: ${statusText}`, `Победителей: ${giveaway.winnerCount}`, `Участников: ${giveaway.participantCount}`, `Доступ: ${accessLabel(giveaway)}`, `Закрытие: ${discordTimestamp(closingAt, "F")}`, `Организатор: <@${giveaway.organizerDiscordId}>`].join("\n");
-  const winnersBlock = status === "ENDED" ? `\n\n────────────\n**Победители**\n${winners.length ? winners.map((winner) => `• <@${winner.discordUserId}>`).join("\n") : "Победителей нет."}` : "";
-  const embed = new EmbedBuilder()
-    .setColor(status === "CANCELLED" ? 0x64748b : status === "ENDED" ? 0xe6b77a : 0x22c55e)
-    .setTitle(`РОЗЫГРЫШ: ${giveaway.prize}`)
-    .setDescription(`${info}\n\n────────────\n**Условия участия**\n${safeConditions(giveaway.description)}${winnersBlock}`)
-    .setFooter({ text: `Создано ${plainDate(giveaway.createdAt)} • LONDO` });
-  if (giveaway.imageUrl) embed.setImage(giveaway.imageUrl);
-  const roleId = mentionRole(giveaway, roles);
+
+function safeConditions(value: string) { return value.replace(/@(everyone|here)/gi, "@\u200b$1"); }
+
+export function buildGiveawayMessage(g: GiveawayPayload, roles: FamilyRoleIds) {
+  const active = g.status === "ACTIVE";
+  const winners = currentWinners(g);
+  const role = active && mentionRole(g, roles);
+  const status = active ? "🟢 Активен · " + discordTimestamp(g.endsAt,"R")
+    : g.status === "ENDED" ? "🔴 Завершён" : g.status === "CANCELLED" ? "⚫ Отменён" : "Черновик";
+  const text = (value:string) => new TextDisplayBuilder().setContent(value);
+  const card = new ContainerBuilder().addTextDisplayComponents(text("## РОЗЫГРЫШ: " + safeConditions(g.prize)));
+  if (g.imageUrl) card.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder().setURL(g.imageUrl)));
+  card.addTextDisplayComponents(text([
+    "**Статус:** " + status,
+    "**Победителей:** " + g.winnerCount,
+    "**Участников:** " + g.participantCount,
+    "**Доступ:** " + accessLabel(g),
+    "**Закрытие:** " + discordTimestamp(g.endedAt ?? g.endsAt,"F"),
+    `**Организатор:** <@${g.organizerDiscordId}>`
+  ].join("\n"))).addSeparatorComponents(new SeparatorBuilder())
+    .addTextDisplayComponents(text("### Условия участия\n" + safeConditions(g.description)));
+  if (g.status === "ENDED") card.addSeparatorComponents(new SeparatorBuilder())
+    .addTextDisplayComponents(text("### Победители\n" + (winners.map(w => `- <@${w.discordUserId}>`).join("\n") || "Победителей нет.")));
+  card.addSeparatorComponents(new SeparatorBuilder()).addTextDisplayComponents(text("-# Создано " + discordTimestamp(g.createdAt,"F")));
+  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder()
+    .setCustomId("giveaway:join:" + g.id).setLabel("Участвовать").setStyle(ButtonStyle.Success).setDisabled(!active));
   return {
-    allowedMentions: { parse: [] as [], roles: status === "ACTIVE" && roleId ? [roleId] : [], users: status === "ENDED" ? winners.map((winner) => winner.discordUserId) : [] },
-    components: status === "ACTIVE" ? [new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(`giveaway:join:${giveaway.id}`).setLabel("Участвовать").setStyle(ButtonStyle.Success))] : [],
-    content: status === "ACTIVE" && roleId ? `<@&${roleId}>` : null,
-    embeds: [embed],
+    flags: MessageFlags.IsComponentsV2 as const,
+    allowedMentions: {parse: [] as [], roles: role ? [role] : [], users: [] as string[]},
+    components: [...(role ? [text(`<@&${role}>`)] : []), card, row]
   };
+}
+
+export function giveawayResult(g: GiveawayPayload, url: string) {
+  const conditions = safeConditions(g.description);
+  const embed = new EmbedBuilder().setColor(0x43ce79).setTitle("Розыгрыш завершён")
+    .addFields(
+      {name:"Приз", value:g.prize},
+      {name:"Победители", value:currentWinners(g).map(w=>`<@${w.discordUserId}>`).join(", ") || "Победителей нет."},
+      {name:"Ссылка на розыгрыш", value:`[Открыть сообщение](${url})`},
+    ).setTimestamp(new Date(g.endedAt ?? g.endsAt));
+  for (let rest = conditions; rest;) {
+    let end = Math.min(1024, rest.length);
+    if (end < rest.length) {
+      const newline = rest.lastIndexOf("\n", end - 1);
+      if (newline > 512) end = newline + 1;
+      if (/[\uD800-\uDBFF]/.test(rest[end-1])) end--;
+    }
+    embed.addFields({name:rest === conditions ? "Условия участия" : "\u200b", value:rest.slice(0,end)});
+    rest = rest.slice(end);
+  }
+  embed.addFields({name:"Доступ", value:accessLabel(g)});
+  if (g.imageUrl) embed.setImage(g.imageUrl);
+  return {embeds:[embed], allowedMentions:{parse:[] as []}};
 }
 
 export class GiveawaySiteStore {
@@ -107,7 +139,7 @@ export class GiveawayManager {
     if (!channel.permissionsFor(me)?.has([PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) throw new Error("MISSING_PERMISSIONS");
     const nonce = createHash("sha256").update(`giveaway:${giveaway.id}`).digest("hex").slice(0, 24);
     const payload = buildGiveawayMessage({ ...giveaway, status: "ACTIVE" }, this.roles);
-    const message = await channel.send({ ...payload, content: payload.content ?? undefined, nonce, enforceNonce: true });
+    const message = await channel.send({ ...payload, nonce, enforceNonce: true });
     return message.id;
   }
 
@@ -135,7 +167,24 @@ export class GiveawayManager {
 
   async refresh(giveaway: GiveawayPayload): Promise<void> {
     const message = await this.messageFor(giveaway);
-    if (message) await message.edit(buildGiveawayMessage(giveaway, this.roles));
+    if (!message) return;
+    await message.edit({...buildGiveawayMessage(giveaway, this.roles), content:null, embeds:[]});
+    if (giveaway.status !== "ENDED") return;
+    const channel = await this.channelFor(giveaway);
+    if (!channel.permissionsFor(this.guild.client.user)?.has(PermissionFlagsBits.ReadMessageHistory)) throw Error("MISSING_PERMISSIONS");
+    const since = Date.parse(giveaway.endedAt ?? giveaway.endsAt) - 60_000;
+    const payload = giveawayResult(giveaway, message.url);
+    const link = "[Открыть сообщение](" + message.url + ")";
+    const previous = await findBotMessage(channel, this.guild.client.user.id, since, candidate =>
+      candidate.embeds.some(embed => embed.title === "Розыгрыш завершён" &&
+        embed.fields.some(field => field.name === "Ссылка на розыгрыш" && field.value === link)));
+    if (previous) {
+      const result = await channel.messages.fetch(previous);
+      await result.edit(payload);
+    } else {
+      const nonce = createHash("sha256").update("giveaway-result:" + giveaway.id).digest("hex").slice(0,24);
+      await channel.send({...payload, nonce, enforceNonce:true});
+    }
   }
 
   async deleteMessage(giveaway: GiveawayPayload): Promise<void> {

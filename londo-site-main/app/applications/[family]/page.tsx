@@ -52,7 +52,6 @@ export default async function FamilyApplicationsPage({
         <section className="londo-ui-surface mt-5 p-5 sm:p-7" aria-labelledby="applications-title">
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0"><p className="londo-ui-eyebrow">ЗАЯВКИ · {familyLabel(family)}</p><h1 className="londo-ui-title" id="applications-title">Приём в семью</h1><p className="londo-ui-description">Новые кандидаты и этапы рассмотрения заявок.</p></div>
-          <span className="londo-ui-badge">Изолированный поток</span>
         </header>
 
         <nav className="londo-ui-tabs my-6" aria-label="Статусы заявок">

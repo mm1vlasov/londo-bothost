@@ -45,7 +45,7 @@ export function PromotionApplyClient() {
   const ranks = useMemo(() => catalog?.ranks.filter(item => item.family === family) ?? [], [catalog, family]);
   const rank = ranks.find(item => item.id === rankId);
   const familyOptions = useMemo<LondoOption<Family | "">[]>(() => [
-    { value: "", label: "Выберите семью", disabled: true },
+    { value: "", label: "Выберите сервер", disabled: true },
     ...(catalog?.families.map(item => ({ value: item.family, label: `${item.family}${!item.enabled ? " · приём закрыт" : ""}`, disabled: !item.enabled })) ?? []),
   ], [catalog]);
   const rankOptions = useMemo<LondoOption<string>[]>(() => [
@@ -75,7 +75,7 @@ export function PromotionApplyClient() {
       <Section title="Новая заявка" description={selectedFamily?.settings?.description || "Требования и вопросы настраиваются отдельно для каждого ранга."}>
         {!catalog.families.some(item => item.enabled) ? <p className="ld-promotions-smallText">Приём заявок на повышение сейчас отключён.</p> : <form className="ld-promotions-formStack" onSubmit={submit}>
           <div className="ld-choices">
-          <LondoSelect value={family} options={familyOptions} onValueChange={value => { setFamily(value); setRankId(""); setAnswers({}); }} ariaLabel="Семья" placeholder="Выберите семью" accent="#E6B77A" disabled={!catalog.families.some(item => item.enabled)} />
+          <LondoSelect value={family} options={familyOptions} onValueChange={value => { setFamily(value); setRankId(""); setAnswers({}); }} ariaLabel="Сервер" placeholder="Выберите сервер" accent="#E6B77A" disabled={!catalog.families.some(item => item.enabled)} />
           <LondoSelect value={rankId} options={rankOptions} onValueChange={value => { setRankId(value); setAnswers({}); }} ariaLabel="Ранг или должность" placeholder="Выберите ранг" accent="#E6B77A" disabled={!family || !ranks.length} />
           </div>
           {rank && <>

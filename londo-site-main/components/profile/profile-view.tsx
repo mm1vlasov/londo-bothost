@@ -32,7 +32,6 @@ export function ProfileBanner({ settings, mini = false }: { settings: DisplaySet
       <div className="ld-profile-view-bannerType" aria-hidden="true">LONDO</div>
       {settings.bannerPreset !== "NONE" && <Image className="ld-profile-view-bannerArt" src="/branding/londo-logo.png" alt="" width={600} height={600} priority={!mini} />}
     </>}
-    {!mini && settings.bannerPreset !== "NONE" && <div className="ld-profile-view-bannerCaption"><span>THE PEOPLE MAKE THE FAMILY.</span><span>LOS SANTOS / LONDO</span></div>}
   </div>;
 }
 
@@ -54,19 +53,19 @@ export function ProfileBadges({ badges }: { badges: string[] }) {
 /** Public callers must pass the server-side profileProjection, never raw private data. */
 export function ProfileView({profile, settings, owner=false}: ProfileViewProps) {
  const families=profile.families ?? [];
- const hasDetails=Boolean(settings.bio || settings.links.length || settings.games.length || profile.characters?.length || families.length || profile.ranks?.length || profile.coins !== undefined || profile.voiceTime !== undefined || owner);
+ const hasDetails=Boolean(settings.bio || settings.links.length || settings.games.length || profile.characters?.length || families.length || profile.ranks?.length || profile.coins !== undefined || profile.voiceTime !== undefined);
  return <div className="ld-profile-view-scope" data-profile-customization="true" style={profileStyle(settings)}>      <article className="ld-profile-view-profile" data-layout="CLASSIC" data-card="MATTE" aria-label="Профиль участника LONDO">
         <ProfileBanner settings={settings} />
         <div className="ld-profile-view-identity" data-ui-profile="identity">
           <div className="ld-profile-view-avatarButton"><ProfileAvatar profile={profile} frame={settings.avatarFrame} frameColor={settings.avatarFrameColor} /></div>
-          <div className="ld-profile-view-identityTop"><span className="ld-profile-view-eyebrow">LONDO / ЛИЧНОЕ ПРОСТРАНСТВО</span>{owner && <Link className="ld-profile-view-editButton" href="/profile/customize">Настроить профиль ↗</Link>}</div>
+          <div className="ld-profile-view-identityTop">{owner && <Link className="ld-profile-view-editButton" href="/profile/customize">Настроить профиль ↗</Link>}</div>
           <div className="ld-profile-view-identityRow"><div><h2 className="ld-profile-view-displayName" style={profileNameStyle(settings.accentColor)}><ProfileName profile={profile}/></h2><div className="ld-profile-view-handles">{profile.username && <span>@{profile.username}</span>}{settings.showBirthday && profile.birthday && <span>День рождения: {profile.birthday}</span>}</div></div><ProfileBadges badges={settings.selectedBadges} /></div>
           {settings.customStatus && <p className="ld-profile-view-status"><span aria-hidden="true">“</span>{settings.customStatus}<small>Личный статус</small></p>}
         </div>
 
         {hasDetails && <div className="ld-profile-view-body" data-ui-profile="body" data-sidebar={Boolean(settings.links.length || settings.games.length)}>
           <div className="ld-profile-view-mainColumn">
-            {settings.bio ? <section className="ld-profile-view-about"><p className="ld-profile-view-eyebrow">О СЕБЕ</p><p className="ld-profile-view-bio">{settings.bio}</p></section> : owner && <section className="ld-profile-view-about"><h2>Твоя история начинается здесь.</h2><Link className="ld-profile-view-textLink" href="/profile/customize">Добавить информацию о себе ↗</Link></section>}
+            {settings.bio && <section className="ld-profile-view-about"><p className="ld-profile-view-eyebrow">О СЕБЕ</p><p className="ld-profile-view-bio">{settings.bio}</p></section>}
             {(families.length > 0 || Boolean(profile.ranks?.length)) && <section className="ld-profile-view-familySection"><h2 className="ld-profile-view-sectionTitle">Место в семье <span>LONDO COMMUNITY</span></h2>
               {families.map(f => <div key={f} className="ld-profile-view-family" data-family={f}>{familyArt[f] && <Image src={familyArt[f]} alt="" width={52} height={52} />}<div><span className="ld-profile-view-micro">СЕРВЕР</span><h3>{f}</h3></div>{profile.ranks?.filter(r => r.startsWith(`${f} · `)).map(r => <div className="ld-profile-view-rank" key={r}><span className="ld-profile-view-micro">РАНГ</span><strong><RankLabel roleId={profile.rankRoleIds?.[r]} colors={profile.rankColors}>{r.split(" · ").slice(1).join(" · ")}</RankLabel></strong></div>)}</div>)}
               {!families.length && profile.ranks?.map(r => <p key={r}><ProfileRank rank={r} profile={profile} /></p>)}
@@ -92,7 +91,7 @@ export function ProfileView({profile, settings, owner=false}: ProfileViewProps) 
           </div>
           {(settings.links.length > 0 || settings.games.length > 0) && <aside className="ld-profile-view-sideColumn">
             {settings.links.length > 0 && <section><h2 className="ld-profile-view-sectionTitle">Социальные сети <span>СВЯЗИ</span></h2><div className="ld-profile-view-connections">{settings.links.slice().sort((a,b) => a.sortOrder-b.sortOrder).map((l,i) => { const url = safeUrl(l.url); return url && <a key={`${l.type}-${i}`} href={url} target="_blank" rel="noopener noreferrer nofollow ugc"><span className="ld-profile-view-connectionIcon" aria-hidden="true">{l.type === "TWITCH" ? "↳" : l.type === "TELEGRAM" ? "↗" : "▷"}</span><span><small>{l.type}</small><strong>{l.label || l.type}</strong></span><span aria-hidden="true">↗</span></a>; })}</div></section>}
-            {settings.games.length > 0 && <section className="ld-profile-view-gamesSection"><h2 className="ld-profile-view-sectionTitle">В моей коллекции <span>ИГРЫ</span></h2><ol className="ld-profile-view-games">{settings.games.map((g,i) => <li key={g}><span className="ld-profile-view-gameNumber">{String(i+1).padStart(2,"0")}</span><span className="ld-profile-view-gameInfo">{gameArt[g] && <Image className="ld-profile-view-gameIcon" src={gameArt[g]} alt="" width={28} height={28} />}<span>{gameLabel(g)}</span></span>{g === settings.favoriteGame && <span className="ld-profile-view-favorite" title="Любимая игра" aria-label="Любимая игра">★</span>}</li>)}</ol><p className="ld-profile-view-subtle">Выбор участника, не текущая активность.</p></section>}
+            {settings.games.length > 0 && <section className="ld-profile-view-gamesSection"><h2 className="ld-profile-view-sectionTitle">В моей коллекции <span>ИГРЫ</span></h2><ol className="ld-profile-view-games">{settings.games.map((g,i) => <li key={g}><span className="ld-profile-view-gameNumber">{String(i+1).padStart(2,"0")}</span><span className="ld-profile-view-gameInfo">{gameArt[g] && <Image className="ld-profile-view-gameIcon" src={gameArt[g]} alt="" width={28} height={28} />}<span>{gameLabel(g)}</span></span>{g === settings.favoriteGame && <span className="ld-profile-view-favorite" title="Любимая игра" aria-label="Любимая игра">★</span>}</li>)}</ol></section>}
           </aside>}
         </div>}
       </article>

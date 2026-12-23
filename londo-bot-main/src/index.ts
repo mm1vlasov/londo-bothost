@@ -32,6 +32,7 @@ import { VoiceTracker, voiceCandidates } from "./services/voiceTracker.js";
 import { TemporaryVoiceManager } from "./services/temporaryVoice.js";
 import { LeaderboardManager, setupLeaderboard } from "./services/leaderboard.js";
 import { checkWelcomeChannel, deliverMemberNotice, testWelcome } from "./services/welcome.js";
+import { ensureRoulettePanel } from "./services/roulettePanel.js";
 import { publishGuide } from "./services/guide.js";
 import { handleTwitchCommand, TwitchStreamWatcher } from "./services/twitchStreams.js";
 import { AfkManager } from "./services/afk.js";
@@ -464,6 +465,8 @@ async function start(): Promise<void> {
 
       twitchWatcher?.start();
       giveawayManager?.start();
+      void ensureRoulettePanel(guild, process.env.ROULETTE_MESSAGE).catch(error =>
+        logWarning("[ROULETTE] Cannot publish panel: " + describeDiscordError(error)));
       shopManager?.start();
       profileNicknames?.start();
       afkManager?.start();
