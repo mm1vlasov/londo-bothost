@@ -1,3 +1,4 @@
+import { FAMILY_RANKS } from "../config/familyRanks.js";
 import type { GuildMember } from "discord.js";
 import { FAMILIES, type ActiveFamily, type FamilyRoleIds } from "../types/family.js";
 import { resolveFamilyRank, type ResolvedFamilyRank } from "./ranks.js";
@@ -54,13 +55,19 @@ export function getFamilyMembers(
   return Array.from(members).filter((member) => getMemberFamilies(member, roles).includes(family));
 }
 
+const ownerRoleId = FAMILY_RANKS.find(rank => rank.key === "OWNER")?.roleId;
+
+function rosterFamilies(member: GuildMember, roles: FamilyRoleIds): ActiveFamily[] {
+  return ownerRoleId && member.roles.cache.has(ownerRoleId) ? ["MEMPHIS"] : getMemberFamilies(member, roles);
+}
+
 /** Builds one family-scoped roster from an already-fetched Discord member snapshot. */
 export function getFamilyRoster(
   members: Iterable<GuildMember>,
   family: ActiveFamily,
   roles: FamilyRoleIds,
 ): RosterMember[] {
-  return getFamilyMembers(members, family, roles).map((member) => ({
+  return Array.from(members).filter(member => rosterFamilies(member, roles).includes(family)).map((member) => ({
     ...parseRosterNickname(member.nickname, member.displayName),
     avatarUrl: member.displayAvatarURL({ extension: "png", size: 128 }),
     discordDisplayName: member.displayName,
@@ -73,7 +80,7 @@ export function getFamilyRoster(
 
 /** Projects both family memberships for one member, including explicit inactive states. */
 export function getMemberRosterSync(member: GuildMember, roles: FamilyRoleIds): MemberRosterSync {
-  const activeFamilies = new Set(getMemberFamilies(member, roles));
+  const activeFamilies = new Set(rosterFamilies(member, roles));
   const identity = {
     ...parseRosterNickname(member.nickname, member.displayName),
     avatarUrl: member.displayAvatarURL({ extension: "png", size: 128 }),

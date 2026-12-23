@@ -1,7 +1,8 @@
+import { FAMILY_RANKS } from "../config/familyRanks.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { GuildMember } from "discord.js";
-import { getActiveFamilyMemberships, getFamilyMembers, getMemberFamilies } from "./members.js";
+import { getFamilyRoster, getMemberRosterSync, getActiveFamilyMemberships, getFamilyMembers, getMemberFamilies } from "./members.js";
 
 const roles = { fam: "111111111111111111", memphis: "222222222222222222" };
 
@@ -39,4 +40,19 @@ test("removing either required Memphis role deactivates membership", () => {
   assert.deepEqual(getMemberFamilies(memberWithRoles([roles.fam, roles.memphis]), roles), ["MEMPHIS"]);
   assert.deepEqual(getMemberFamilies(memberWithRoles([roles.fam]), roles), []);
   assert.deepEqual(getMemberFamilies(memberWithRoles([roles.memphis]), roles), []);
+});
+
+test("configured owners appear in full and incremental rosters without membership roles", () => {
+  const owner = FAMILY_RANKS.find(rank => rank.key === "OWNER")!;
+  for (const ids of [[owner.roleId], [owner.roleId, roles.fam]]) {
+    const member = Object.assign(memberWithRoles(ids), {
+      displayAvatarURL: () => "", displayName: "Owner", user: { username: "owner" }, nickname: null,
+    });
+    assert.equal(getFamilyRoster([member], "MEMPHIS", roles)[0]?.rank?.key, "OWNER");
+    assert.equal(getMemberRosterSync(member, roles).memberships.find(m => m.active)?.rank?.key, "OWNER");
+    assert.deepEqual(getMemberFamilies(member, roles), []);
+    member.roles.cache.delete(owner.roleId);
+    assert.equal(getFamilyRoster([member], "MEMPHIS", roles).length, 0);
+    assert.equal(getMemberRosterSync(member, roles).memberships.some(m => m.active), false);
+  }
 });

@@ -127,3 +127,23 @@ test("deleted join removes only its channels and verified recruiter card, retrie
  assert.deepEqual(deleted,["text","voice","card"]);
  assert.deepEqual(ack,["c_app","m_event"]);
 });
+
+test("foreign guild cards are skipped separately, transient fetch errors remain pending", async () => {
+  const calls: object[] = [];
+  let code = "ECONNRESET";
+  const guild = {channels:{fetch:async () => { throw Object.assign(new Error(), {code}); }}} as unknown as Guild;
+  class Worker extends ApplicationNotifications {
+    override async request<T>(body: {operation:string}): Promise<T> {
+      if (body.operation === "QUEUE_PAGE") return {items:[], nextCursor:null,
+        cleanup:[{key:"m_event",id:"app",channel:"channel",message:"card"}]} as T;
+      calls.push(body);
+      return {} as T;
+    }
+  }
+  const worker = new Worker(guild,{siteUrl:"https://site.test",apiSecret:"test"});
+  await worker.tick();
+  assert.deepEqual(calls, []);
+  code = "GuildChannelUnowned";
+  await worker.tick();
+  assert.deepEqual(calls, [{operation:"CLEANUP_FOREIGN_CARD",key:"m_event"}]);
+});

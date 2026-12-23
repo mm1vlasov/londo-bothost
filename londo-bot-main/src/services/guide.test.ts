@@ -36,6 +36,8 @@ test("guide panel is one Components V2 container with sections, accessories, med
   assert.deepEqual(panel.embeds, []);
   assert.equal(panel.components.length, 1);
   assert.equal(container?.type, ComponentType.Container);
+  assert.equal(container?.accent_color, undefined);
+  assert.match(JSON.stringify(header), /## Путеводитель по серверу LONDO/);
   assert.equal(header?.type, ComponentType.Section);
   assert.match(JSON.stringify(header), /Путеводитель по серверу LONDO/);
   assert.match(JSON.stringify(header), /londo-guide-logo\.png/);
@@ -51,7 +53,7 @@ test("guide panel is one Components V2 container with sections, accessories, med
   assert.doesNotMatch(JSON.stringify(usefulSections[3]), /SENTICEE/);
   assert.equal(components.filter((component) => component.type === ComponentType.MediaGallery).length, 1);
   assert.match(JSON.stringify(components), /londo-promo\.png/);
-  assert.match(JSON.stringify(components), /LONDO BOT/);
+  assert.match(JSON.stringify(components), /-# LONDO BOT/);
   assert.equal(panel.files.length, 2);
   assert.equal(components.filter((component) => component.type === ComponentType.ActionRow).length, 0);
 });

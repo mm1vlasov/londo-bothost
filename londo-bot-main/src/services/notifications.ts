@@ -1,5 +1,5 @@
 import { assertNotLeaderboard } from "./leaderboardMessage.js";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, PermissionFlagsBits, type Guild, type Interaction } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, DiscordjsErrorCodes, EmbedBuilder, PermissionFlagsBits, type Guild, type Interaction } from "discord.js";
 import { applicationSiteUrl } from "./applicationPanel.js";
 import { discordErrorCode, findBotMessage } from "./messageHistory.js";
 import type { SiteLogConfig } from "../config/siteLogs.js";
@@ -102,6 +102,10 @@ export class ApplicationNotifications {
            (card.url && new URL(card.url).pathname!=="/applications/memphis/"+job.id)) throw Error("Notification ownership mismatch");
         await message.delete();
       } catch(error) {
+        if (error instanceof Error && "code" in error && error.code === DiscordjsErrorCodes.GuildChannelUnowned) {
+          await this.request({operation:"CLEANUP_FOREIGN_CARD", key:job.key});
+          return;
+        }
         if(!discordErrorCode(error,10003) && !discordErrorCode(error,10008)) throw error;
       }
     }

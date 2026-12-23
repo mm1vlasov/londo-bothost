@@ -1,3 +1,4 @@
+import { BirthdayPicker } from "@/components/profile/birthday-picker";
 import { SaveBirthdayButton } from "./save-button";
 import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
@@ -26,10 +27,7 @@ export default async function BirthdayPage({ searchParams }: Props) {
       {query.error === "invalid" && <p role="alert" className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">Проверь дату и попробуй ещё раз.</p>}
       <form action={saveBirthday} className="mt-7 grid gap-5">
         <input type="hidden" name="next" value={next} />
-        <label className="grid gap-2 text-sm font-medium text-foreground" htmlFor="birthday">Дата рождения
-          <input id="birthday" name="birthday" type="date" defaultValue={current} min="1900-01-01" lang="ru-RU" autoComplete="bday" max={birthdayTodayIso()} required className="min-h-12 rounded-xl border border-white/15 bg-black/25 px-4 text-foreground [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" />
-        </label>
-        <p className="-mt-3 text-xs text-muted">Формат даты: ДД.ММ.ГГГГ. Можно выбрать день в календаре.</p>
+        <BirthdayPicker initial={current} max={birthdayTodayIso()} />
         <SaveBirthdayButton />
       </form>
     </section>

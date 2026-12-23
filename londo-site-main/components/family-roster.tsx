@@ -1,5 +1,6 @@
 "use client";
 
+import { LondoSelect } from "@/components/profile/londo-select";
 import { RankLabel } from "@/components/rank-label";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -78,12 +79,16 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
               <input className="londo-ui-search-input" aria-label="Поиск по составу" placeholder="Поиск по имени, нику или Discord ID" type="search" value={query} onChange={event => setQuery(event.target.value)} />
             </label>
-            <label className="londo-roster-sort">
-              <span>Сортировка</span>
-              <select className="londo-ui-control" aria-label="Сортировка состава" value={`${sort.key}:${sort.direction}`} onChange={event => { const [key, direction] = event.target.value.split(":"); setSort({ key, direction } as RosterSort); }}>
-                {ROSTER_COLUMNS.flatMap(column => (["desc", "asc"] as const).map(direction => <option key={`${column.key}:${direction}`} value={`${column.key}:${direction}`}>{column.label} {direction === "desc" ? "↓" : "↑"}</option>))}
-              </select>
-            </label>
+            <div className="londo-roster-sort">
+              <LondoSelect ariaLabel="Сортировка" value={sort.key + ":" + sort.direction}
+                options={ROSTER_COLUMNS.flatMap(column => (["desc", "asc"] as const).map(direction => ({
+                  value: column.key + ":" + direction, label: column.label + (direction === "desc" ? " ↓" : " ↑")
+                })))}
+                onValueChange={value => {
+                  const [key, direction] = value.split(":");
+                  setSort({ key, direction } as RosterSort);
+                }} />
+            </div>
             <p className="londo-roster-results" aria-live="polite">Показано <strong>{visibleRoster.length}</strong> из {currentRoster.length}</p>
           </div>
 

@@ -27,7 +27,6 @@ const GUIDE_LOGO_PATH = fileURLToPath(new URL("../../assets/londo-guide-logo.png
 const GUIDE_PROMO_PATH = fileURLToPath(new URL("../../assets/londo-promo.png", import.meta.url));
 const GUIDE_TITLE = "Путеводитель по серверу LONDO";
 const GUIDE_MARKER = "LONDO BOT";
-const LONDO_DARK_RED = 0x5c1823;
 
 type SendableChannel = TextChannel;
 type GuideAssets = { logo: boolean; promo: boolean };
@@ -85,9 +84,9 @@ export function createGuidePanel(config: GuideConfig, assets: GuideAssets = avai
   ].filter((value): value is string => Boolean(value));
 
   const headerText = new TextDisplayBuilder().setContent(
-    `# ${GUIDE_TITLE}\nБыстрая навигация по основным разделам`,
+    `## ${GUIDE_TITLE}\nБыстрая навигация по основным разделам`,
   );
-  const container = new ContainerBuilder().setAccentColor(LONDO_DARK_RED);
+  const container = new ContainerBuilder();
 
   if (assets.logo) {
     const header = new SectionBuilder().addTextDisplayComponents(headerText);
@@ -126,7 +125,7 @@ export function createGuidePanel(config: GuideConfig, assets: GuideAssets = avai
     );
   }
 
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(GUIDE_MARKER));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${GUIDE_MARKER}`));
 
   const files = [
     assets.logo ? new AttachmentBuilder(GUIDE_LOGO_PATH, { name: "londo-guide-logo.png" }) : null,

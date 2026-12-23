@@ -16,20 +16,22 @@ export async function cleanupPage(after: string | null) {
       JOIN application_notification_receipts r ON r."eventId"=a.id AND r.family='MEMPHIS'
       WHERE d.action='APPLICATION_DELETED' AND d.metadata->>'cleanup' IN ('pending','done')
         AND r.resolved_state IS DISTINCT FROM 'DELETED'
+        AND r.resolved_state IS DISTINCT FROM 'FOREIGN_GUILD'
     ) SELECT * FROM jobs WHERE key > ${after ?? ""} ORDER BY key LIMIT 11`;
   return {cleanup:jobs.slice(0,10),cleanupCursor:jobs.length>10?jobs[9].key:null};
 }
 
-export async function confirmCleanup(key:unknown) {
+export async function confirmCleanup(key:unknown, outcome: "DELETED" | "FOREIGN_GUILD" = "DELETED") {
   if(typeof key!=="string" || !/^[cm]_[a-zA-Z0-9_-]{1,64}$/.test(key)) throw Error("Invalid cleanup key");
+  if (outcome === "FOREIGN_GUILD" && !key.startsWith("m_")) throw Error("Expected card cleanup key");
   const id=key.slice(2);
   if(key.startsWith("c_")) {
     await prisma.$executeRaw(Prisma.sql`UPDATE audit_logs SET metadata=jsonb_set(metadata,'{cleanup}','"done"'::jsonb)
       WHERE id=${id} AND action='APPLICATION_DELETED' AND metadata->>'cleanup'='pending'`);
   } else {
-    await prisma.$executeRaw`UPDATE application_notification_receipts r SET resolved_state='DELETED'
+    await prisma.$executeRaw`UPDATE application_notification_receipts r SET resolved_state=${outcome}
       FROM audit_logs a JOIN audit_logs d ON d.target_id=a.target_id AND d.action='APPLICATION_DELETED'
-      WHERE a.action='APPLICATION_CREATED' AND a.id=${id} AND r."eventId"=a.id AND r.family='MEMPHIS'
+      WHERE r.resolved_state IS DISTINCT FROM 'DELETED' AND a.action='APPLICATION_CREATED' AND a.id=${id} AND r."eventId"=a.id AND r.family='MEMPHIS'
       AND d.metadata->>'cleanup' IN ('pending','done')`;
   }
   return {ok:true};
