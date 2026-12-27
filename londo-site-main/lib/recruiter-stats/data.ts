@@ -1,10 +1,10 @@
+import { applicationIdentity } from "@/lib/applications/answers";
 import { prisma } from "@/lib/db/prisma";
 
 type RecruiterStat = {
   id: string;
-  discordId: string;
   displayName: string;
-  username: string;
+  avatarUrl: string | null;
   total: number;
   applications: number;
   promotions: number;
@@ -22,14 +22,38 @@ export async function getRecruiterStats(): Promise<RecruiterStat[]> {
 
   const userIds = applications.map((item) => item.reviewedByUserId).filter((id): id is string => Boolean(id));
   const discordIds = [...promotions.map((item) => item.reviewedByDiscordId), ...vacations.map((item) => item.reviewedByDiscordId)].filter((id): id is string => Boolean(id));
-  const users = await prisma.user.findMany({ where: { OR: [{ id: { in: userIds } }, { discordId: { in: discordIds } }] }, select: { id: true, discordId: true, displayName: true, username: true } });
+  const users = await prisma.user.findMany({
+    where: { OR: [{ id: { in: userIds } }, { discordId: { in: discordIds } }] },
+    select: { id: true, discordId: true, avatar: true,
+      profileCustomization: { select: { customGameNickname: true, showGameNickname: true } } },
+  });
+  const ids = users.map(user => user.discordId);
+  const [identities, accepted] = await Promise.all([
+    prisma.discordIdentity.findMany({
+      where: { discordUserId: { in: ids } },
+      select: { discordUserId: true, gameNickname: true, avatarUrl: true },
+    }),
+    prisma.familyApplication.findMany({
+      where: { discordUserId: { in: ids }, family: "MEMPHIS", status: "ACCEPTED" },
+      distinct: ["discordUserId"],
+      orderBy: [{ completedAt: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+      select: { discordUserId: true, answers: true },
+    }),
+  ]);
+  const profiles = new Map(identities.map(row => [row.discordUserId, row]));
+  const nicknames = new Map(accepted.map(row => [row.discordUserId, applicationIdentity(row.answers)?.gameNickname]));
   const byId = new Map(users.map((user) => [user.id, user]));
   const byDiscord = new Map(users.map((user) => [user.discordId, user]));
   const stats = new Map<string, RecruiterStat>();
   const get = (user: (typeof users)[number]) => {
     const current = stats.get(user.id);
     if (current) return current;
-    const value = { id: user.id, discordId: user.discordId, displayName: user.displayName, username: user.username, total: 0, applications: 0, promotions: 0, vacations: 0, approved: 0, rejected: 0 };
+    const profile = profiles.get(user.discordId);
+    const settings = user.profileCustomization;
+    const displayName = settings?.showGameNickname === false ? "Ник скрыт" :
+      settings?.customGameNickname?.trim() || nicknames.get(user.discordId)?.trim() ||
+      profile?.gameNickname?.trim() || "Ник не указан";
+    const value = { id: user.id, displayName, avatarUrl: user.avatar || profile?.avatarUrl || null, total: 0, applications: 0, promotions: 0, vacations: 0, approved: 0, rejected: 0 };
     stats.set(user.id, value);
     return value;
   };
