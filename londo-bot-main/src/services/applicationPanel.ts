@@ -16,7 +16,7 @@ export function createApplicationPanel(value=process.env.PUBLIC_SITE_URL){
  const container=new ContainerBuilder().setAccentColor(0xd4af37)
  .addTextDisplayComponents(new TextDisplayBuilder().setContent("# ✨ Стань частью семьи LONDO\nИщешь команду, с которой можно расти и добиваться большего? Мы будем рады познакомиться."))
  .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
- .addTextDisplayComponents(new TextDisplayBuilder().setContent("## Как вступить\n**1. Заполни анкету** — нажми кнопку ниже и войди через Discord.\n**2. Расскажи о себе** — выбери семью и ответь на вопросы анкеты.\n**3. Дождись ответа** — рекрутер рассмотрит заявку и напишет тебе, если понадобится собеседование.\n**4. Присоединяйся к LONDO** — после одобрения поможем освоиться в семье."))
+ .addTextDisplayComponents(new TextDisplayBuilder().setContent("## Как вступить\n**1. Заполни анкету** — нажми кнопку ниже и войди через Discord.\n**2. Расскажи о себе** — выбери сервер и ответь на вопросы анкеты.\n**3. Дождись ответа** — рекрутер рассмотрит заявку и напишет тебе, если понадобится собеседование.\n**4. Присоединяйся к LONDO** — после одобрения поможем освоиться в семье."))
  .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
  .addTextDisplayComponents(new TextDisplayBuilder().setContent("Перед отправкой проверь, что ответы заполнены честно и внимательно. Если возникнут вопросы — напиши рекрутерам на сервере."))
  .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Заполнить анкету").setURL(url)));

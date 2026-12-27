@@ -285,3 +285,11 @@ test("membership API remains available when interview and panel channels have no
     if (previousCategory === undefined) delete process.env.APPLICATION_CALL_CATEGORY_ID; else process.env.APPLICATION_CALL_CATEGORY_ID = previousCategory;
   }
 });
+
+test("application DMs identify Londo as the family and Memphis only as the server", () => {
+  for (const status of ["CALL", "ACCEPTED", "REJECTED"] as const) {
+    const text = createApplicantNotification(application, status).data.description ?? "";
+    assert.match(text, /в семью \*\*Londo\*\*/);
+    assert.doesNotMatch(text, /семью\s+\**Memphis/i);
+  }
+});

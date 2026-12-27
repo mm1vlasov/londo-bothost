@@ -74,7 +74,7 @@ export default async function AboutPage() {
             <h2 id="joining-title">Три шага до знакомства.</h2>
           </div>
           <div className="ld-about-joinSteps">
-            <article><span>01</span><h3>Выбери сервер</h3><p>Присоединяйся к семье MEMPHIS и играй вместе со своей командой.</p></article>
+            <article><span>01</span><h3>Выбери сервер</h3><p>Присоединяйся к семье Londo на сервере Memphis и играй вместе со своей командой.</p></article>
             <article><span>02</span><h3>Расскажи о себе</h3><p>Заполни анкету и укажи свой игровой никнейм и статик.</p></article>
             <article><span>03</span><h3>Познакомься с семьей</h3><p>Рекрутер свяжется с тобой и пригласит на короткий обзвон.</p></article>
           </div>

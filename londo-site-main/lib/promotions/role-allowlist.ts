@@ -25,7 +25,7 @@ export function isPromotionRoleAllowed(family: unknown, roleId: unknown): boolea
 }
 
 export function assertPromotionRoleAllowed(family: unknown, roleId: unknown): void {
-  if (!isPromotionRoleAllowed(family, roleId)) throw new Error("Эта Discord-роль недоступна для повышений выбранной семьи.");
+  if (!isPromotionRoleAllowed(family, roleId)) throw new Error("Эта Discord-роль недоступна для повышений на выбранном сервере.");
 }
 
 /** Preserve Discord labels/positions and earlier safety checks; match by ID, never by name. */

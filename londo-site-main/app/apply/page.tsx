@@ -16,7 +16,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
           <div>
             <p className="ld-ui-pageEyebrow">LONDO · Заявка</p>
             <h1 className="ld-ui-title">Давай знакомиться.</h1>
-            <p className="ld-ui-introText">Пять коротких шагов: подтвердить участие в Memphis и рассказать немного о себе. Особые роли в Discord не нужны.</p>
+            <p className="ld-ui-introText">Пять коротких шагов: подтвердить выбор сервера Memphis и рассказать немного о себе. Особые роли в Discord не нужны.</p>
           </div>
           <Link href="/about" className="ld-ui-aboutLink">Познакомиться с LONDO <span aria-hidden="true">↗</span></Link>
         </header>

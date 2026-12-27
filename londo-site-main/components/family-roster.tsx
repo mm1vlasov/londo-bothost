@@ -64,7 +64,7 @@ export function FamilyRoster({ family, user, roster }: FamilyRosterProps) {
         <section className="londo-ui-surface mt-5 p-5 sm:p-7" aria-labelledby="roster-title">
           <header className="flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
-              <p className="londo-ui-eyebrow">СОСТАВ СЕМЬИ · {family}</p>
+              <p className="londo-ui-eyebrow">СОСТАВ LONDO · СЕРВЕР {family}</p>
               <h1 className="londo-ui-title" id="roster-title">Участники</h1>
               <p className="londo-ui-description">Состав, ранги, активность и баланс участников. Нажми на имя, чтобы открыть профиль.</p>
             </div>

@@ -55,8 +55,8 @@ function imageUrl(value: unknown): string | null {
 
 export function parseGiveawayInput(value: unknown, options: { allowStatus?: boolean; requireFutureEnd?: boolean } = {}): GiveawayInput {
   const data = record(value);
-  const family = requiredText(data.family, "Семья", 20);
-  if (!FAMILIES.includes(family as (typeof FAMILIES)[number])) throw new Error("Семья: выберите MEMPHIS или ALL.");
+  const family = requiredText(data.family, "Сервер", 20);
+  if (!FAMILIES.includes(family as (typeof FAMILIES)[number])) throw new Error("Сервер: выберите MEMPHIS или ALL.");
   const endText = requiredText(data.endsAt, "Время окончания", 80);
   const endsAt = new Date(endText);
   if (Number.isNaN(endsAt.getTime())) throw new Error("Время окончания: некорректная дата.");

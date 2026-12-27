@@ -85,7 +85,7 @@ export class FamilyExitHandler {
       if (!eligible || !guild.available || signal.aborted || Date.now() >= expires) return;
       // Use the same DELETE as GuildMember.kick, with cancellation while the shared REST queue is waiting.
       await guild.client.rest.delete(Routes.guildMember(guild.id, targetId), {
-        reason: `Выход из семьи Memphis. Запись журнала Discord ${entry.id}.`, signal,
+        reason: `Выход из семьи Londo на сервере Memphis. Запись журнала Discord ${entry.id}.`, signal,
       });
       logInfo(`[FAMILY EXIT] Kick completed for audit ${entry.id}.`);
     } catch (error) {

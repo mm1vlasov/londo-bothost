@@ -57,7 +57,7 @@ test("moderator removing FAM from Memphis triggers one kick even with 400 duplic
   await Promise.all(Array.from({ length: 400 }, f.run));
   await f.run();
   assert.deepEqual(f.requests, ["staff", "member"]);
-  assert.deepEqual(f.kicks, ["Выход из семьи Memphis. Запись журнала Discord event."]);
+  assert.deepEqual(f.kicks, ["Выход из семьи Londo на сервере Memphis. Запись журнала Discord event."]);
 });
 
 test("one audit entry may remove both membership roles", async () => {

@@ -62,7 +62,7 @@ export async function AccessPageContent({ searchParams, managementOnly = false }
             <div>
               <p className="text-sm uppercase tracking-[0.18em] text-accent-soft">Статус</p>
               <h2 className="mt-3 text-2xl font-bold text-foreground sm:text-3xl">{full ? "У тебя есть права администратора сайта" : displayedAccess === "USER" ? "Ты участник сообщества LONDO" : `Твой статус: ${ACCESS_LABELS[displayedAccess]}`}</h2>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{full ? "Тебе доступны управление сайтом и основные настройки сообщества." : highestScope(eligible) === "USER" ? "Чтобы вступить в одну из семей, подай заявку. Для этого достаточно быть на Discord-сервере LONDO — специальные роли не нужны." : "Часть возможностей уже доступна. Если понадобится расширить права, отправь запрос — мы покажем, что делать дальше."}</p>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{full ? "Тебе доступны управление сайтом и основные настройки сообщества." : highestScope(eligible) === "USER" ? "Чтобы вступить в семью Londo, подай заявку. Для этого достаточно быть на Discord-сервере LONDO — специальные роли не нужны." : "Часть возможностей уже доступна. Если понадобится расширить права, отправь запрос — мы покажем, что делать дальше."}</p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {mayRequest && <StaffAccessAction action="REQUEST" label={data.grant ? "Запросить повышение / семейный доступ" : "Подать заявку на доступ"} />}
                 {pending && <><div className="inline-flex rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm font-medium text-accent-soft">Заявка на рассмотрении · {ACCESS_LABELS[pending.requestedRole]}</div><StaffAccessAction action="CANCEL" label="Отменить заявку" /></>}
@@ -76,8 +76,8 @@ export async function AccessPageContent({ searchParams, managementOnly = false }
               <dl className="mt-5 space-y-4">
                 <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Права на сайте</dt><dd><span className="londo-status-badge">{ACCESS_LABELS[displayedAccess]}</span></dd></div>
                 <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Статус в семье</dt><dd><span className="londo-status-badge">{currentAccessLabel}</span></dd></div>
-                <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Одобренная семья</dt><dd className="font-semibold text-foreground">{full ? <span className="inline-flex items-center gap-2"><FamilyServerIcon family="MEMPHIS" size="inline" /></span> : scopes(data.grant ?? emptyScopes)}</dd></div>
-                <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Семейные роли</dt><dd className="text-right font-semibold text-foreground">{full ? "Все семьи" : scopes(eligible)}</dd></div>
+                <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Одобренный сервер</dt><dd className="font-semibold text-foreground">{full ? <span className="inline-flex items-center gap-2"><FamilyServerIcon family="MEMPHIS" size="inline" /></span> : scopes(data.grant ?? emptyScopes)}</dd></div>
+                <div className="flex justify-between gap-3 border-b border-white/8 pb-3"><dt className="text-sm text-muted">Семейные роли</dt><dd className="text-right font-semibold text-foreground">{full ? "Все серверы" : scopes(eligible)}</dd></div>
                 <div className="flex justify-between gap-3"><dt className="text-sm text-muted">Дополнительный код</dt><dd className="font-semibold text-foreground">{full || user.approvedRole === "USER" ? "Не требуется" : !user.pinConfigured ? "Нужно настроить" : user.pinVerified ? "Подтверждён" : "Ожидает подтверждения"}</dd></div>
               </dl>
             </div>
@@ -125,7 +125,7 @@ export async function AccessPageContent({ searchParams, managementOnly = false }
               </div>
               <dl className="mt-5 grid gap-4 border-t border-edge pt-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div><dt className="text-xs text-muted">Запрашиваемый доступ</dt><dd className="mt-1 font-semibold text-foreground">{ACCESS_LABELS[r.requestedRole]}</dd></div>
-                <div><dt className="text-xs text-muted">Семьи</dt><dd className="mt-1 font-semibold text-foreground">{scopes(r)}</dd></div>
+                <div><dt className="text-xs text-muted">Серверы</dt><dd className="mt-1 font-semibold text-foreground">{scopes(r)}</dd></div>
                 <div><dt className="text-xs text-muted">Роли в Discord</dt><dd className="mt-1 text-sm text-foreground">{discordRoles.join(", ") || "Будут проверены при рассмотрении"}</dd></div>
               </dl>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-edge pt-4">

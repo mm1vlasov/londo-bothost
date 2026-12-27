@@ -79,7 +79,7 @@ export async function FamilySpace({ applicationsHref, family, stats, user }: Fam
             <h2>Разделы</h2>
           </div>
 
-          <nav className="ld-family-space-sectionGrid" aria-label={`Разделы семьи ${family}`}>
+          <nav className="ld-family-space-sectionGrid" aria-label={`Разделы семьи Londo на сервере ${family}`}>
             {visibleSections.map((section) => (
               <Link key={section.href} href={section.href === "applications" ? applicationsHref : section.href === "recruit-statistics" ? "/recruit-statistics" : `/${family.toLowerCase()}/${section.href}`} className={`londo-ui-surface ld-family-space-sectionCard`}>
                 <span className="ld-family-space-cardIcon"><SectionIcon name={section.icon} /></span>

@@ -158,14 +158,14 @@ async function sendApplicantDm(guild: Guild, app: Application, type: "CALL" | "A
 }
 
 export function createApplicantNotification(app: Application, type: "CALL" | "ACCEPTED" | "REJECTED"): EmbedBuilder {
-    const familyName = "Memphis";
+    const familyName = "Londo";
     const reviewer = app.reviewer?.discordId ? `<@${app.reviewer.discordId}>` : app.reviewer?.displayName ?? "рекрутер";
     const embed = new EmbedBuilder().setColor(type === "REJECTED" ? 0xef4444 : type === "ACCEPTED" ? 0x22c55e : 0x2dd4bf);
     if (type !== "REJECTED") embed.setFooter({ text: `Заявка ${app.id}` });
     if (type === "CALL") {
       embed.setTitle("Вас пригласили на собеседование").setDescription(`Здравствуйте, ${app.discordDisplayName}.\n\n${reviewer} пригласил вас на собеседование в семью **${familyName}**. Чтобы присоединиться, откройте каналы ниже.`).addFields({ name: "Текстовый канал", value: app.discordTextChannelId ? `<#${app.discordTextChannelId}>` : "Недоступен", inline: true }, { name: "Голосовой канал", value: app.discordVoiceChannelId ? `<#${app.discordVoiceChannelId}>` : "Недоступен", inline: true });
     } else if (type === "ACCEPTED") {
-      embed.setTitle("Заявка одобрена").setDescription(`Здравствуйте, ${app.discordDisplayName}.\n\nВаша заявка в семью **${familyName}** одобрена рекрутом ${reviewer}. Добро пожаловать в семью.`);
+      embed.setTitle("Заявка одобрена").setDescription(`Здравствуйте, ${app.discordDisplayName}.\n\nРекрутер ${reviewer} одобрил вашу заявку в семью **${familyName}**. Добро пожаловать на сервер **Memphis**!`);
     } else {
       embed.setTitle("Спасибо за вашу анкету").setDescription(`Здравствуйте, ${app.discordDisplayName}.\n\nМы внимательно рассмотрели вашу анкету в семью **${familyName}**. К сожалению, сейчас мы не готовы принять вас в семью.\n\n**Комментарий рекрутера**\n${app.rejectionReason?.trim() || "Рекрутер не оставил комментарий."}\n\nСпасибо за интерес к LONDO.`);
     }
@@ -257,7 +257,7 @@ async function reject(guild: Guild, config: ApplicationConfig, app: Application)
   const reason = app.rejectionReason?.trim();
   if (!isValidRejectionReason(reason)) throw new Error("INVALID_REJECTION_REASON");
   if (app.discordTextChannelId) {
-    try { const channel = await guild.channels.fetch(app.discordTextChannelId); if (channel?.isTextBased() && channel.isSendable() && isExpectedTextChannel(channel, app.id)) await channel.send({ embeds: [new EmbedBuilder().setColor(0xef4444).setTitle("Решение по вашей анкете").setDescription(`Мы рассмотрели вашу анкету в семью Memphis. К сожалению, сейчас мы не готовы принять вас.\n\n**Комментарий рекрутера**\n${reason}\n\nСпасибо за интерес к LONDO.`)] }); } catch (error) { if (!channelMissing(error)) throw new CleanupError(permissionError(error) ? "MISSING_PERMISSIONS" : "CHANNEL_FETCH_FAILED"); }
+    try { const channel = await guild.channels.fetch(app.discordTextChannelId); if (channel?.isTextBased() && channel.isSendable() && isExpectedTextChannel(channel, app.id)) await channel.send({ embeds: [new EmbedBuilder().setColor(0xef4444).setTitle("Решение по вашей анкете").setDescription(`Мы рассмотрели вашу анкету в семью Londo. К сожалению, сейчас мы не готовы принять вас.\n\n**Комментарий рекрутера**\n${reason}\n\nСпасибо за интерес к LONDO.`)] }); } catch (error) { if (!channelMissing(error)) throw new CleanupError(permissionError(error) ? "MISSING_PERMISSIONS" : "CHANNEL_FETCH_FAILED"); }
   }
   const cleanup = await cleanupDiscordApplicationChannels(guild, config, app); logInfo("Application rejected successfully."); return cleanup;
 }

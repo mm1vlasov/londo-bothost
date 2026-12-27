@@ -12,7 +12,7 @@ type Family = "MEMPHIS";
 type Own = { id: string; family: Family; createdAt: string; status: string; answers: unknown; textUrl?: string | null; voiceUrl?: string | null; rejectionReason?: string | null };
 type Consent = "NOT_GRANTED" | "GRANTED" | "REVOKED";
 
-const steps = ["Discord", "Семья", "О себе", "Интерес", "Проверка"];
+const steps = ["Discord", "Сервер", "О себе", "Интерес", "Проверка"];
 const fields = [
   { key: "gameNickname", label: "Никнейм", hint: "Напиши игровой ник. После одобрения заявки бот установит его в Discord.", max: 32, rows: 1 },
   { key: "staticId", label: "Статик", hint: "Укажи свой статик.", max: 30, rows: 1 },
@@ -151,7 +151,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
       }
       setMember(true);
       goTo(resumeReview ? 5 : 2);
-      setNotice(resumeReview ? "Участие подтверждено. Проверь ответы и отправь заявку." : "Участие подтверждено. Теперь выбери семью.");
+      setNotice(resumeReview ? "Участие подтверждено. Проверь ответы и отправь заявку." : "Участие подтверждено. Теперь выбери сервер.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Не удалось проверить Discord. Попробуй ещё раз.");
     } finally {
@@ -326,8 +326,8 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
             {step === 2 && (
               <section className="ld-ui-stepPanel">
                 <p className="ld-ui-stepEyebrow">Шаг 2 · выбери направление</p>
-                <h2 className="ld-ui-stepTitle">В какую семью подаёшь заявку?</h2>
-                <p className="ld-ui-stepDescription">Заявки принимаются в семью на сервере MEMPHIS. Подробности — <a href="/about" className="ld-ui-inlineLink">на странице о LONDO</a>.</p>
+                <h2 className="ld-ui-stepTitle">На каком сервере играешь?</h2>
+                <p className="ld-ui-stepDescription">Заявки принимаются в семью Londo на сервере Memphis. Подробности — <a href="/about" className="ld-ui-inlineLink">на странице о LONDO</a>.</p>
                 <div className="ld-ui-familyChoices">
                   {(["MEMPHIS"] as const).map((option) => (
                     <button
@@ -407,7 +407,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                     );
                   })}
                   <div className="ld-ui-stepActions">
-                    <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(2)}>← К выбору семьи</button>
+                    <button data-return="step" type="button" className="ld-ui-secondaryAction" onClick={() => goTo(2)}>← К выбору сервера</button>
                     <button type="submit" className="ld-ui-primaryAction">Продолжить <span aria-hidden="true">→</span></button>
                   </div>
                 </form>
@@ -472,7 +472,7 @@ export function ApplyForm({ accountId, consentResult, membershipResult = "", ini
                 <h2 className="ld-ui-stepTitle">Проверь заявку</h2>
                 <p className="ld-ui-stepDescription">Убедись, что всё указано верно. Если нужно, вернись и измени ответы.</p>
                 <dl className="ld-ui-reviewList">
-                  <div><dt>Семья</dt><dd><FamilyServerIcon family={family} size="inline" /> {familyLabel[family]}</dd></div>
+                  <div><dt>Сервер</dt><dd><FamilyServerIcon family={family} size="inline" /> {familyLabel[family]}</dd></div>
                   {fields.map((field) => (
                     <div key={field.key}><dt>{field.label}</dt><dd>{answers[field.key]}</dd></div>
                   ))}

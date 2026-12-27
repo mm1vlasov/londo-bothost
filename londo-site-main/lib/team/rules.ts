@@ -16,11 +16,11 @@ export const labels:Record<string,string> = {
   NEW:"Заявка получена", REVIEW:"На рассмотрении", CALL:"Приглашение на обзвон",
   INTERVIEWED:"Обзвон проведён", APPROVED:"Заявка одобрена", REJECTED:"Отказ"
 };
-export function actions(kind:Kind,status:string) {
+export function actions(_kind:Kind,status:string) {
   switch(status){
     case "NEW": return ["REVIEW"];
-    case "REVIEW": return ["CALL",...(kind==="media"?["APPROVED"]:[]),"REJECTED"];
-    case "CALL": return ["INTERVIEWED","REJECTED"];
+    case "REVIEW": return ["CALL","REJECTED"];
+    case "CALL":
     case "INTERVIEWED": return ["APPROVED","REJECTED"];
     default: return [];
   }

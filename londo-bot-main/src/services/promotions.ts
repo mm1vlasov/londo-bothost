@@ -49,14 +49,15 @@ export function promotionModal(rank:PromotionRank,token:string){if(rank.question
 class PromotionSiteUrlError extends Error {
   constructor() { super("Для ссылки на форму повышений укажите публичный адрес сайта в PUBLIC_SITE_URL."); }
 }
-const promotionHeading = "# 📈 Продвижение в семье Memphis";
+const promotionHeading = "# 📈 Продвижение в семье Londo";
+const legacyHeading = "# 📈 Продвижение в семье Memphis";
 function isMemphisPromotionPanel(message: Message): boolean {
   if (isLeaderboardMessage(message)) return false;
   return message.components.some(component => {
     const data = component.toJSON();
     if (data.type !== ComponentType.Container) return false;
     const first = data.components[0];
-    return (first?.type === ComponentType.TextDisplay && first.content.startsWith(promotionHeading + "\n"))
+    return (first?.type === ComponentType.TextDisplay && [promotionHeading, legacyHeading].some(heading => first.content.startsWith(heading + "\n")))
       || data.components.some(part => part.type === ComponentType.TextDisplay && part.content === "-# promotion-panel:MEMPHIS");
   });
 }
@@ -96,7 +97,7 @@ export class PromotionsManager {
   .setColor(approved?0x2ecc71:0xc05a5a)
   .setTitle(approved?"Заявка на повышение одобрена":"Заявка на повышение отклонена")
   .setDescription(approved?"Рекрутер рассмотрел вашу заявку и подтвердил повышение.":"Рекрутер рассмотрел вашу заявку и отказал в повышении.")
-  .addFields({name:"Семья",value:String(v.family),inline:true},{name:"Ранг",value:escapeMarkdown(v.rankName),inline:true},{name:"Решение принял",value:reviewerMention});
+  .addFields({name:"Сервер",value:String(v.family),inline:true},{name:"Ранг",value:escapeMarkdown(v.rankName),inline:true},{name:"Решение принял",value:reviewerMention});
  if(!approved&&typeof v.reason==="string"&&v.reason.trim())embed.addFields({name:"Комментарий",value:escapeMarkdown(v.reason.slice(0,1000))});
  await member.send({embeds:[embed],allowedMentions:{parse:[],users:[v.reviewerId]}});
  return {ok:true};

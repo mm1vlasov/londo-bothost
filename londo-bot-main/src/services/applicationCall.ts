@@ -41,7 +41,7 @@ function invitation(app: Application, voiceId: string, nonce: string) {
     `**Скрин персонажей**\n${screenshot ? `[Открыть скриншот](${screenshot})` : "Не приложен"}`,
     `**Статус**\nНа обзвоне · ${reviewer}`,
   ].join("\n\n");
-  const embed = new EmbedBuilder().setColor(0x2dd4bf).setTitle("Заявка в семью Memphis")
+  const embed = new EmbedBuilder().setColor(0x2dd4bf).setTitle("Заявка в семью Londo · Сервер Memphis")
     .setDescription(description.slice(0, 4096)).setFooter({ text: `Заявка ${app.id}` });
 
   return {

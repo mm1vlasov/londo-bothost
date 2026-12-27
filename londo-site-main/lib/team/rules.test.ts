@@ -19,13 +19,14 @@ test("Developer full access requires a fresh Discord observation and ends on rem
   assert.equal(access([developerId()],21*60000),"USER");
   assert.equal(access([]),"USER");
 });
-test("interview completion is required for recruit, media can skip it",()=>{
-  assert.deepEqual(actions("recruit","NEW"),["REVIEW"]);
-  assert.ok(!actions("recruit","REVIEW").includes("APPROVED"));
-  assert.ok(!actions("recruit","CALL").includes("APPROVED"));
-  assert.ok(actions("recruit","INTERVIEWED").includes("APPROVED"));
-  assert.ok(actions("media","REVIEW").includes("APPROVED"));
-  for(const state of ["APPROVED","REJECTED"]) assert.deepEqual(actions("media",state),[]);
+test("both teams go directly from claim to interview to decision",()=>{
+  for(const kind of ["media","recruit"] as const){
+    assert.deepEqual(actions(kind,"NEW"),["REVIEW"]);
+    assert.deepEqual(actions(kind,"REVIEW"),["CALL","REJECTED"]);
+    assert.deepEqual(actions(kind,"CALL"),["APPROVED","REJECTED"]);
+    assert.deepEqual(actions(kind,"INTERVIEWED"),["APPROVED","REJECTED"]);
+    for(const state of ["APPROVED","REJECTED"]) assert.deepEqual(actions(kind,state),[]);
+  }
 });
 test("both positions coexist, Londo minimum applies only to recruitment",t=>{
   const previous=process.env.MEDIA_ROLE_ID;

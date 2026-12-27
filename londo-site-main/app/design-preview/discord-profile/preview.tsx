@@ -71,7 +71,7 @@ export default function Preview() {
           <div className={s.mainColumn}>
             {settings.bio ? <section className={s.about}><p className={s.eyebrow}>О СЕБЕ</p><p className={s.bio}>{settings.bio}</p></section> : owner && <section className={s.about}><h2>Твоя история начинается здесь.</h2><Link className={s.textLink} href="/profile/customize">Добавить информацию о себе ↗</Link></section>}
             {(families.length > 0 || Boolean(profile.ranks?.length)) && <section className={s.familySection}><h2 className={s.sectionTitle}>Место в семье <span>LONDO COMMUNITY</span></h2>
-              {families.map(f => <div key={f} className={s.family} data-family={f}><Image src={familyArt[f]} alt="" width={52} height={52} /><div><span className={s.micro}>СЕМЬЯ</span><h3>{f}</h3></div>{profile.ranks?.filter(r => r.startsWith(`${f} · `)).map(r => <div className={s.rank} key={r}><span className={s.micro}>РАНГ</span><strong>{r.split(" · ").slice(1).join(" · ")}</strong></div>)}</div>)}
+              {families.map(f => <div key={f} className={s.family} data-family={f}><Image src={familyArt[f]} alt="" width={52} height={52} /><div><span className={s.micro}>СЕРВЕР</span><h3>{f}</h3></div>{profile.ranks?.filter(r => r.startsWith(`${f} · `)).map(r => <div className={s.rank} key={r}><span className={s.micro}>РАНГ</span><strong>{r.split(" · ").slice(1).join(" · ")}</strong></div>)}</div>)}
               {!families.length && profile.ranks?.map(r => <p key={r}>{r}</p>)}
               <div className={s.roles}><span className={s.micro}>РОЛИ</span>{families.length > 0 && <span>LONDO</span>}{families.map(f => <span key={f} data-family={f}>{f}</span>)}{profile.ranks?.map(r => <span key={r}>{r}</span>)}</div>
             </section>}

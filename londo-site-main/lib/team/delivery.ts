@@ -12,16 +12,25 @@ export function channelConfig(kind:Kind){
     throw Error("Не настроена категория или роль проверяющего.");
   return {category,guild,reviewer};
 }
-type Channel={id:string;name:string;type:number;parent_id:string;permission_overwrites?:{id:string;type:number}[]};
+type Channel={id:string;name:string;type:number;parent_id:string;topic?:string;permission_overwrites?:{id:string;type:number}[]};
 const post=(body:unknown)=>({method:"POST",body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
-async function room(row:TeamApplication,voice:boolean){
+export function channelName(kind:Kind,username:string,id:string){
+  const slug=username.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"");
+  return kind+"-"+(slug || id).slice(0,80);
+}
+async function interview(row:TeamApplication){
   const kind=kindOf(row.kind);
   const {category,guild,reviewer}=channelConfig(kind);
-  const bot=await discordApi<{id:string}>("/users/@me");
-  const name=(voice?"call-":"")+kind+"-"+row.id;
   const endpoint="/guilds/"+guild+"/channels";
-  const channels=await discordApi<Channel[]>(endpoint);
+  const [bot,member,channels]=await Promise.all([
+    discordApi<{id:string}>("/users/@me"),
+    discordApi<{user:{username:string}}>("/guilds/"+guild+"/members/"+row.discordId),
+    discordApi<Channel[]>(endpoint)
+  ]);
   if(!channels.some(c=>c.id===category && c.type===4)) throw Error("Invalid team category");
+  const name=channelName(kind,member.user.username,row.discordId);
+  const topic="londo-team:"+row.id;
+  async function room(voice:boolean){
   const type=voice?2:0;
   const allow=String(voice?1024|1048576|2097152:1024|2048|65536);
   const permission_overwrites=[
@@ -29,20 +38,33 @@ async function room(row:TeamApplication,voice:boolean){
     ...Array.from(new Set([reviewer,developerId()])).map(id=>({id,type:0,allow})),
     {id:row.discordId,type:1,allow},{id:bot.id,type:1,allow:String(Number(allow)|16|16384)}
   ];
-  const existing=channels.find(c=>c.parent_id===category && c.type===type && c.name===name && c.permission_overwrites?.some(o=>o.id===bot.id && o.type===1));
-  const data={name,type,parent_id:category,permission_overwrites};
+  const saved=voice?row.voice:row.chat;
+  const existing=channels.find(c=>c.type===type && (c.id===saved ||
+    (!voice && c.topic===topic && c.parent_id===category && c.permission_overwrites?.some(o=>o.id===bot.id && o.type===1))));
+  const data={name,parent_id:category,permission_overwrites,...(!voice?{topic}:{})};
   const channel=existing
-    ? await discordApi<Channel>("/channels/"+existing.id,{...post({permission_overwrites}),method:"PATCH"})
-    : await discordApi<Channel>(endpoint,post(data));
+    ? await discordApi<Channel>("/channels/"+existing.id,{...post(data),method:"PATCH"})
+    : await discordApi<Channel>(endpoint,post({...data,type}));
   await prisma.teamApplication.update({where:{id:row.id},data:voice?{voice:channel.id}:{chat:channel.id}});
   return channel.id;
+  }
+  const chat=await room(false);
+  const voice=await room(true);
+  return {chat,voice};
 }
-async function cleanup(row:TeamApplication){
-  const guild=process.env.DISCORD_GUILD_ID;
+
+// Only IDs persisted by this application, checked against the configured guild and channel type.
+export async function cleanup(row:TeamApplication){
+  if(!row.chat && !row.voice) return;
+  const guild=process.env.DISCORD_GUILD_ID?.trim();
+  if(!guild) throw Error("Missing guild");
   const channels=await discordApi<Channel[]>("/guilds/"+guild+"/channels");
   for(const id of [row.voice,row.chat]){
-    if(id && channels.some(c=>c.id===id && c.name===(id===row.voice?"call-":"")+row.kind+"-"+row.id))
-      await discordApi("/channels/"+id,{method:"DELETE"});
+    if(!id) continue;
+    const channel=channels.find(c=>c.id===id);
+    if(!channel) continue;
+    if(channel.type!==(id===row.voice?2:0)) throw Error("Unexpected channel type");
+    await discordApi("/channels/"+id,{method:"DELETE",signal:AbortSignal.timeout(8000)});
   }
   await prisma.teamApplication.update({where:{id:row.id},data:{chat:null,voice:null}});
 }
@@ -53,32 +75,38 @@ export async function dispatch(applicationId:string){
   if(!lock.count) return;
   const row=event.application;
   const kind=kindOf(row.kind);
-  if(event.sent){
+  const closed=["APPROVED","REJECTED"].includes(event.status);
+  if(!event.sent){
+    const rooms=event.status==="CALL"?await interview(row):null;
+    const embed={
+      title:title[kind]+" · "+labels[event.status],
+      color:event.status==="REJECTED"?0xef4444:event.status==="APPROVED"?0x22c55e:0x2dd4bf,
+      description:[`Кандидат <@${row.discordId}>`,row.reviewer && `Рассматривает <@${row.reviewer}>`,
+        rooms && `Чат <#${rooms.chat}> · Обзвон <#${rooms.voice}>`,row.reason && "Причина: "+row.reason
+      ].filter(Boolean).join("\n"),
+      timestamp:event.createdAt.toISOString()
+    };
+    if(rooms){
+      await discordApi("/channels/"+rooms.chat+"/messages",post({
+        content:`<@${row.discordId}>, привет! Заявку рассматривает <@${row.reviewer}>. Здесь можно переписываться, а для разговора открыт <#${rooms.voice}>.`,
+        embeds:[{...embed,title:kind==="recruit"?"Заявка на рекрута · Londo":"Заявка на медиа · Londo",
+          description:`**Кандидат:** <@${row.discordId}>\n**Подана:** <t:${Math.floor(row.createdAt.getTime()/1000)}:f>\n**Статус:** На обзвоне · <@${row.reviewer}>`,
+          fields:questions[kind].map((name,i)=>({name,value:row.answers[i]})),
+          footer:{text:"Заявка "+row.id}}],
+        allowed_mentions:{parse:[],users:[row.discordId]},nonce:"c"+event.id.slice(-23),enforce_nonce:true
+      }));
+    }
+    let dmFailed=false;
+    try{
+      const dm=await discordApi<{id:string}>("/users/@me/channels",post({recipient_id:row.discordId}));
+      await discordApi("/channels/"+dm.id+"/messages",post({
+        embeds:[embed],allowed_mentions:{parse:[]},nonce:"d"+event.id.slice(-23),enforce_nonce:true
+      }));
+    }catch{dmFailed=true;}
+    await prisma.teamEvent.update({where:{id:event.id},data:{sent:true,dmFailed,...(!closed?{nextAttempt:null}:{})}});
+  }
+  if(closed){
     await cleanup(row);
     await prisma.teamEvent.update({where:{id:event.id},data:{nextAttempt:null}});
-    return;
   }
-  const chat=row.chat || await room(row,false);
-  const voice=event.status==="CALL" ? row.voice || await room(row,true) : null;
-  const closed=["APPROVED","REJECTED"].includes(event.status);
-  const embed={
-    title:title[kind]+" · "+labels[event.status],color:0xe6b77a,
-    description:[`Кандидат <@${row.discordId}>`,row.reviewer && `Рассматривает <@${row.reviewer}>`,
-      voice && `Присоединитесь к обзвону <#${voice}>`,row.reason && "Причина: "+row.reason,
-      closed && "Каналы закроются через 10 минут."].filter(Boolean).join("\n"),
-    fields:(event.status==="NEW" || voice)?questions[kind].map((name,i)=>({name,value:row.answers[i]})):[],
-    footer:{text:"LONDO · "+row.id},timestamp:event.createdAt.toISOString()
-  };
-  const send=(id:string,dm=false)=>discordApi("/channels/"+id+"/messages",post({
-    embeds:[dm?{...embed,description:embed.description+"\nЧат заявки <#"+chat+">",fields:[]}:embed],
-    content:!dm && voice ? `<@${row.discordId}>, привет! Заявку рассматривает <@${row.reviewer}>. Здесь можно переписываться, а для разговора открыт <#${voice}>.` : undefined,
-    allowed_mentions:{parse:[],users:!dm && voice?[row.discordId]:[]},nonce:(dm?"d":"c")+event.id.slice(-23),enforce_nonce:true
-  }));
-  await send(chat);
-  let dmFailed=false;
-  try{
-    const dm=await discordApi<{id:string}>("/users/@me/channels",post({recipient_id:row.discordId}));
-    await send(dm.id,true);
-  }catch{dmFailed=true;}
-  await prisma.teamEvent.update({where:{id:event.id},data:{sent:true,dmFailed,nextAttempt:closed?new Date(Date.now()+600000):null}});
 }

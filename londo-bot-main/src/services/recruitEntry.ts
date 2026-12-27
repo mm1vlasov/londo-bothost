@@ -34,7 +34,7 @@ export async function handleRecruitEntry(interaction: Interaction, config: Retur
   if (interaction.applicationId !== config.app || interaction.guildId !== config.guild ||
       !interaction.isChatInputCommand() || interaction.commandName !== RECRUIT_COMMAND) return false;
   const button = new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Заполнить заявку").setURL(config.url);
-  await interaction.reply({ flags: MessageFlags.Ephemeral, content: "Войди на сайт через Discord, чтобы заполнить заявку в Memphis.",
+  await interaction.reply({ flags: MessageFlags.Ephemeral, content: "Войди на сайт через Discord, чтобы заполнить заявку в семью Londo на сервере Memphis.",
     components: [new ActionRowBuilder<ButtonBuilder>().addComponents(button)], allowedMentions: { parse: [] } });
   return true;
 }

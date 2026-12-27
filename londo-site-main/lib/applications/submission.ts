@@ -13,7 +13,7 @@ export class SubmissionError extends Error {
 
 export async function submitOnSite(user: Pick<SessionUser, "id" | "discordId" | "username" | "displayName" | "avatarUrl">,
   family: unknown, input: unknown, key?: unknown, verifyMember = membership) {
-  if (family !== "MEMPHIS") throw new ApplicationInputError("Выберите семью Memphis.");
+  if (family !== "MEMPHIS") throw new ApplicationInputError("Выберите сервер Memphis.");
   if (key !== undefined && !isSubmissionKey(key)) throw new ApplicationInputError("Некорректный идентификатор отправки.");
   const submissionKey = typeof key === "string" ? key.toLowerCase() : null;
   const receipt = () => submissionKey ? prisma.familyApplication.findUnique({
