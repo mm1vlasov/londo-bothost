@@ -31,7 +31,7 @@ export const ACCESS_LABELS: Record<EffectiveAccess, string> = {
   USER: "Участник",
   FAMQ: "Участник семьи",
   RECRUIT: "Рекрутер",
-  CURATOR: "Londest Recruit",
+  CURATOR: "Chief Recruit",
   HIGH_STAFF: "Старший сотрудник",
   DEP_OWNER: "Заместитель (DEP.OWNER)",
   OWNER: "Владелец",

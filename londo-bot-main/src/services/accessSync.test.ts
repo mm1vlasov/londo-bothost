@@ -39,7 +39,7 @@ test("OAuth fresh member: API failure is not empty roles; unknown member is veri
   assert.deepEqual((await readAccessMember(guild(async () => ({ id: member.discordId, roles: { cache: new Map([[recruit, {}]]) } })), member.discordId)).roleIds, [recruit]);
 });
 
-for (const key of ["OWNER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_DEP_OWNER", "MEMPHIS_CUR_RECRUIT", "MEMPHIS_RECRUIT"]) {
+for (const key of ["OWNER", "DEVELOPER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_DEP_OWNER", "MEMPHIS_CUR_RECRUIT", "MEMPHIS_RECRUIT"]) {
   test(`${key}: grant/revoke triggers sync and role survives payload filtering`, () => {
     const roleId = FAMILY_RANKS.find(rank => rank.key === key)!.roleId;
     assert.equal(accessRolesChanged([], [roleId]), true);
@@ -49,7 +49,7 @@ for (const key of ["OWNER", "MEMPHIS_HIGH_STAFF", "MEMPHIS_DEP_OWNER", "MEMPHIS_
   });
 }
 test("ordinary ranks trigger FAMQ sync while service roles are filtered", () => {
-  const ids = FAMILY_RANKS.filter(rank => ["MAIN", "LONDEST_LONDO", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"].includes(rank.key)).map(rank => rank.roleId);
+  const ids = FAMILY_RANKS.filter(rank => ["MAIN", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"].includes(rank.key)).map(rank => rank.roleId);
   ids.push("999999999999999999");
   assert.equal(accessRolesChanged([], ids), true);
   assert.deepEqual(observeAccess({ id: member.discordId, roles: { cache: new Map(ids.map(id => [id, {}])) } } as unknown as GuildMember, "ROLE_UPDATE").roleIds, ids.slice(0,-1));

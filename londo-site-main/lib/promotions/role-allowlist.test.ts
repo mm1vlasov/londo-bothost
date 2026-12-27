@@ -27,5 +27,5 @@ test("time limits and eligibility respect calendar months, base roles and manual
  assert.equal(canTakeRecruit([id("NEWBIE"),id("BABY_LONDO")]),false);
  assert.equal(canTakeRecruit([id("LONDO")]),true);
  assert.equal(canTakeRecruit([id("MAIN")]),true);
- for(const key of ["ELITE","LEGEND","MEMPHIS_CUR_RECRUIT","LONDEST_LONDO","YOUNG_LONDO"])assert.equal(isPromotionRoleAllowed("MEMPHIS",id(key)),false);
+ for(const key of ["DEVELOPER","ELITE","LEGEND","MEMPHIS_CUR_RECRUIT","YOUNG_LONDO"])assert.equal(isPromotionRoleAllowed("MEMPHIS",id(key)),false);
 });

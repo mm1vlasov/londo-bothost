@@ -1,7 +1,7 @@
 import { assertNotLeaderboard, isLeaderboardMessage } from "./leaderboardMessage.js";
 import { ButtonBuilder, ButtonStyle, ChannelType, ContainerBuilder, DiscordAPIError, escapeMarkdown, MessageFlags, PermissionFlagsBits, SectionBuilder, SeparatorBuilder, TextDisplayBuilder, type Guild, type Interaction, type Role } from "discord.js";
 import type { SiteLogConfig } from "../config/siteLogs.js";
-import { FAMILY_RANK_ENV_NAMES } from "../config/familyRanks.js";
+import { FAMILY_RANK_ENV_NAMES, FAMILY_RANKS } from "../config/familyRanks.js";
 import { logWarning } from "../utils/logger.js";
 export type ShopItem = { id: string; name: string; price: string; isActive: boolean; sortOrder: number; deletedAt?: string | null };
 export type Shop = { family: "MEMPHIS"; title: string; description: string; closedText: string | null; status: string; discordChannelId: string | null; discordMessageId: string | null; items: ShopItem[] };
@@ -18,7 +18,7 @@ export function safeShopRole(role: Pick<Role, "id" | "managed" | "editable" | "t
     .flatMap(key => (process.env[key] ?? "").split(",").map(id => id.trim()));
   const allowed = (process.env[`${scope}_ASSIGNABLE_ROLE_IDS`] ?? "").split(",").map(id => id.trim()).filter(Boolean);
   return role.id !== guildId && role.editable && !role.managed && !role.tags?.botId && !role.tags?.integrationId
-    && (scope === "PROMOTION" || !protectedIds.includes(role.id)) && !role.permissions?.any(privilegedPermissions)
+    && (scope === "PROMOTION" || (!protectedIds.includes(role.id) && !FAMILY_RANKS.some(rank => rank.roleId === role.id))) && !role.permissions?.any(privilegedPermissions)
     && (scope === "PROMOTION" || !allowed.length || allowed.includes(role.id));
 }
 export function buildShopPanel(shop: Shop, page = 0) {

@@ -1,3 +1,4 @@
+import { FAMILY_RANKS } from "../config/familyRanks.js";
 import type { GuildMember } from "discord.js";
 import { hasNicknameGuardExemption } from "../config/nicknameGuard.js";
 import type { FamilyRoleIds } from "../types/family.js";
@@ -64,10 +65,10 @@ export class NicknameGuard {
     }
     if (newMember.nickname !== attempted || !newMember.roles.cache.has(roles.fam)) return;
     if (actor.discordUserId === botUserId) return;
-    const ownerRole = process.env.OWNER_ROLE_ID?.trim();
+    const ownerAccess = FAMILY_RANKS.some(rank => (rank.key === "OWNER" || rank.key === "DEVELOPER") && actor.roleIds.has(rank.roleId));
     const deputyRole = process.env.MEMPHIS_DEP_OWNER_ROLE_ID?.trim();
     if (deputyRole && actor.roleIds.has(deputyRole)) return;
-    if (actor.guildOwner || (ownerRole && actor.roleIds.has(ownerRole))) return;
+    if (actor.guildOwner || ownerAccess) return;
     if (hasNicknameGuardExemption(actor.roleIds)) return;
     if (actor.discordUserId === newMember.id && hasNicknameGuardExemption(newMember.roles.cache.keys())) return;
 

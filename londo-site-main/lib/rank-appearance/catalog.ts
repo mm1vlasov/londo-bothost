@@ -4,12 +4,12 @@ export { FAMILY_RANK_ENV_NAMES };
 export type { FamilyRankDefinition };
 
 function loadRankCatalog(): { ranks: readonly FamilyRankDefinition[]; error: string | null } {
-  const configured = FAMILY_RANK_METADATA.filter(r => !["YOUNG_LONDO","LONDEST_LONDO"].includes(r.key) || process.env[r.envName]?.trim());
+  const configured = FAMILY_RANK_METADATA.filter(r => r.key !== "YOUNG_LONDO" || process.env[r.envName]?.trim());
+  if (!configured.some(r => process.env[r.envName]?.trim())) return { ranks: [], error: null };
   const ranks = configured.map(({ envName, ...rank }) => ({
     ...rank,
-    roleId: process.env[envName]?.trim() ?? "",
+    roleId: process.env[envName]?.trim() || (envName === "DEVELOPER_ROLE_ID" ? "1585096916109365388" : ""),
   }));
-  if (ranks.every(rank => !rank.roleId)) return { ranks: [], error: null };
   const invalid = ranks.findIndex(rank => !/^\d{17,20}$/.test(rank.roleId));
   if (invalid !== -1) return { ranks: [], error: `${configured[invalid].envName} must be configured with a Discord snowflake.` };
   if (new Set(ranks.map(rank => rank.roleId)).size !== ranks.length) {

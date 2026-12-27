@@ -31,7 +31,7 @@ function rank(value: Record<string, unknown>): RankInput {
     if ([value.rankDisplayName, value.rankPriority, value.rankRoleId].some((entry) => entry !== null && entry !== undefined)) throw new Error("rank fields must all be null.");
     return null;
   }
-  if (!Number.isInteger(value.rankPriority) || (value.rankPriority as number) < 1 || (value.rankPriority as number) > 12) throw new Error("rankPriority is invalid.");
+  if (!Number.isInteger(value.rankPriority) || (value.rankPriority as number) < 1 || (value.rankPriority as number) > 13) throw new Error("rankPriority is invalid.");
   return { rankDisplayName: text(value.rankDisplayName, "rankDisplayName", 100)!, rankKey: text(value.rankKey, "rankKey", 100)!, rankPriority: value.rankPriority as number, rankRoleId: discordId(value.rankRoleId, "rankRoleId") };
 }
 function parseSnapshot(value: unknown): RosterSnapshotInput {

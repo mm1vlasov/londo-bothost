@@ -36,7 +36,7 @@ function parseMembership(value: unknown): Membership {
   if (membership.rank === null || membership.rank === undefined) return { active: membership.active, family, rank: null };
   if (!membership.rank || typeof membership.rank !== "object" || Array.isArray(membership.rank)) throw new Error("rank is invalid.");
   const rank = membership.rank as Record<string, unknown>;
-  if (!Number.isInteger(rank.priority) || (rank.priority as number) < 1 || (rank.priority as number) > 12) throw new Error("rank is invalid.");
+  if (!Number.isInteger(rank.priority) || (rank.priority as number) < 1 || (rank.priority as number) > 13) throw new Error("rank is invalid.");
   return { active: membership.active, family, rank: { key: requiredText(rank.key, "rank.key"), label: requiredText(rank.label, "rank.label"), priority: rank.priority as number, roleId: discordId(rank.roleId, "rank.roleId") } };
 }
 

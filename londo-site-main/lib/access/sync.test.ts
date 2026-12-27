@@ -15,6 +15,7 @@ test("removed Memphis Leader role is not part of the site rank catalog", () => {
 });
 const staffMapping = [
   ["OWNER", "OWNER"],
+  ["DEVELOPER", "OWNER"],
   ["MEMPHIS_HIGH_STAFF", "HIGH_STAFF"],
   ["MEMPHIS_DEP_OWNER", "DEP_OWNER"],
   ["MEMPHIS_CUR_RECRUIT", "CURATOR"],
@@ -27,7 +28,7 @@ for (const [key, expected] of staffMapping) test(`${key} → ${expected}, config
   assert.equal(resolved.role, expected);
   assert.deepEqual(resolved.familyAccess, { MEMPHIS: expected, PHOENIX: "USER" });
 });
-for (const key of ["MAIN", "LONDEST_LONDO", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"]) test(`${key} → USER`, () => {
+for (const key of ["MAIN", "LONDO", "YOUNG_LONDO", "BABY_LONDO", "NEWBIE"]) test(`${key} → USER`, () => {
   assert.deepEqual(resolveDiscordAccess([id(key)]), { role: "USER", familyAccess: { MEMPHIS: "USER", PHOENIX: "USER" } });
 });
 for (const [keys, expected] of [

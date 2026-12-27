@@ -55,10 +55,10 @@ export function getFamilyMembers(
   return Array.from(members).filter((member) => getMemberFamilies(member, roles).includes(family));
 }
 
-const ownerRoleId = FAMILY_RANKS.find(rank => rank.key === "OWNER")?.roleId;
+const ownerRoleIds = FAMILY_RANKS.filter(rank => rank.key === "OWNER" || rank.key === "DEVELOPER").map(rank => rank.roleId);
 
 function rosterFamilies(member: GuildMember, roles: FamilyRoleIds): ActiveFamily[] {
-  return ownerRoleId && member.roles.cache.has(ownerRoleId) ? ["MEMPHIS"] : getMemberFamilies(member, roles);
+  return ownerRoleIds.some(id => member.roles.cache.has(id)) ? ["MEMPHIS"] : getMemberFamilies(member, roles);
 }
 
 /** Builds one family-scoped roster from an already-fetched Discord member snapshot. */

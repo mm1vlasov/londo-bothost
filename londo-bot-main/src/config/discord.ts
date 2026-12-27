@@ -47,7 +47,10 @@ function optionalHttpUrl(name: string): string | null {
 }
 
 export function loadDiscordConfig(): DiscordConfig {
-  for (const name of FAMILY_RANK_ENV_NAMES) discordId(name);
+  for (const name of FAMILY_RANK_ENV_NAMES) {
+    if (name === "DEVELOPER_ROLE_ID" && !process.env[name]?.trim()) continue;
+    discordId(name);
+  }
   const roles = {
     fam: discordId("FAM_ROLE_ID"),
     memphis: discordId("MEMPHIS_ROLE_ID"),

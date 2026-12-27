@@ -6,6 +6,7 @@ import { ROLE_ORDER } from "./policy";
 export type FamilyAccess = { MEMPHIS: UserRole; PHOENIX: UserRole };
 const staffKeys: Record<string, UserRole> = {
   OWNER: "OWNER",
+  DEVELOPER: "OWNER",
   MEMPHIS_HIGH_STAFF: "HIGH_STAFF",
   MEMPHIS_DEP_OWNER: "DEP_OWNER",
   MEMPHIS_CUR_RECRUIT: "CURATOR",

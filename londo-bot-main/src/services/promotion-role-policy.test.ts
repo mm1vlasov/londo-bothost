@@ -19,7 +19,7 @@ function fixture() {
 test("configured promotion IDs preserve the Memphis roster mapping and priorities", () => {
   for (const role of promotionRoleAllowlist("MEMPHIS")) assert.ok(FAMILY_RANKS.some(rank => rank.roleId === role.roleId && rank.scopes.includes("MEMPHIS")));
   assert.equal(promotionRoleAllowlist("PHOENIX").length, 0);
-  assert.equal(FAMILY_RANKS.find(rank => rank.key === "MAIN")?.priority, 6);
+  assert.equal(FAMILY_RANKS.find(rank => rank.key === "MAIN")?.priority, 5);
 });
 
 test("options exposes only Memphis ranks and keeps Discord safety filtering", async () => {

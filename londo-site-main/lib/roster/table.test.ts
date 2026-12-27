@@ -4,7 +4,7 @@ import type { RosterEntry } from "./data";
 import { selectRoster, nextRosterSort, DEFAULT_SORT, compareDecimal, ROSTER_COLUMNS } from "./table";
 const row = (id: string, nickname: string, overrides: Partial<RosterEntry> = {}): RosterEntry => ({ discordUserId: id, gameNickname: nickname, discordDisplayName: nickname, username: nickname, birthday: null, profileId: id, staticId: null, rankDisplayName: null, rankPriority: null, totalVoiceSeconds: BigInt(0), balance: "0", ...overrides });
 const a = row("1", "Vafelion", {staticId:"288125", rankDisplayName:"Londo", rankPriority:4, rankRoleId:"test-londo", balance:"2004053.7296", totalVoiceSeconds:BigInt(6720)});
-const b = row("2", "Other", {staticId:"566", rankDisplayName:"Londest Londo", rankPriority:5, balance:"3.7296"});
+const b = row("2", "Other", {staticId:"566", rankDisplayName:"Young Londo", rankPriority:3, balance:"3.7296"});
 test("partial case-insensitive search across names, static, Discord and rank", () => {
   for (const q of ["vaf", " VAF ", "881", "1"]) assert.deepEqual(selectRoster([a,b],q).map(r=>r.discordUserId),[a.discordUserId]);
   assert.equal(selectRoster([a,b],"lon").length,2);
@@ -12,7 +12,7 @@ test("partial case-insensitive search across names, static, Discord and rank", (
   assert.equal(selectRoster([a,b],"missing").length,0);
 });
 test("canonical hierarchy follows synchronized priority; unranked last in both directions", () => {
-  const ranks=[["Owner",12],["Dep. Owner",10],["High Staff",9],["Recruit",7],["Main",6],["Londest Londo",5],["Londo",4],["Young Londo",3],["Baby Londo",2],["Newbie",1]] as const;
+  const ranks=[["Owner",13],["Developer",12],["Chief Recruit",11],["Dep. Owner",10],["High Staff",9],["Elite",8],["Legend",7],["Recruit",6],["Main",5],["Londo",4],["Young Londo",3],["Baby Londo",2],["Newbie",1]] as const;
   const rows=ranks.map(([label,priority],i)=>row(String(i+1),label,{rankRoleId:`role-${i}`,rankDisplayName:label,rankPriority:priority}));
   const unranked=row("999","AAA");
   for(const direction of ["asc","desc"] as const){
