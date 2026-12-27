@@ -41,7 +41,7 @@ function Account({ user }: { user: { displayName: string; username: string; avat
 
 export async function AccessPageContent({ searchParams, managementOnly = false }: { searchParams: Promise<{ tab?: string }>; managementOnly?: boolean }) {
   const user = await getCurrentUser(); if (!user) redirect("/");
-  const data = await accessPageData(user), full = getEffectiveAccess(user) === "FULL_ACCESS";
+  const data = await accessPageData(user), full = user.effectiveAccess === "FULL_ACCESS";
   const eligible = data.snapshot ? { ...data.snapshot, ...(user.approvedRole === "CURATOR" ? { memphisRole: "CURATOR" as const } : {}) } : emptyScopes, pending = data.requests.find(r => r.status === "PENDING");
   const mayRequest = !full && !pending && canRequestScopes(data.grant ?? emptyScopes, eligible);
   const ManagementHeading = managementOnly ? "h1" : "h2";

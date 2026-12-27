@@ -16,7 +16,10 @@ type NavItem = { href: string; label: string };
 type HeaderProps = { user?: SessionUser | null };
 
 function navigationFor(user: SessionUser | null): NavItem[] {
- return user ? navigationForAccess(user.effectiveAccess) : [{href:"/about",label:"О LONDO"}];
+ if (!user) return [{href:"/about",label:"О LONDO"}];
+ const items:NavItem[] = navigationForAccess(user.effectiveAccess);
+ if (user.teamReviewer && !items.some(i=>i.href==="/memphis")) items.push({href:"/memphis",label:"Панель рекрута"});
+ return items;
 }
 
 function CoinBalance() {

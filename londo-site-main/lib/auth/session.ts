@@ -23,6 +23,7 @@ export type SessionUser = {
   baseFamilyAccess?: {MEMPHIS:"USER"|"FAMQ";PHOENIX:"USER"|"FAMQ"};
   familyAccess?: { MEMPHIS: UserRole; PHOENIX: UserRole };
   accessObservedAt?: Date | null;
+  teamReviewer?: boolean;
   approvedRole?: UserRole;
   pinConfigured?: boolean;
   pinVerified?: boolean;
@@ -69,6 +70,8 @@ export async function getCurrentUser(options: { allowIncompleteBirthday?: boolea
 
   return {
     ...staff,
+    teamReviewer: [process.env.MEMPHIS_CUR_RECRUIT_ROLE_ID,process.env.OWNER_ROLE_ID].some(id =>
+      Boolean(id && Array.isArray(session.user.accessSnapshot?.roleIds) && session.user.accessSnapshot.roleIds.includes(id.trim()))),
     accessObservedAt: session.user.accessSnapshot?.observedAt ?? null,
     avatarUrl: session.user.avatar,
     createdAt: session.user.createdAt,
@@ -79,7 +82,7 @@ export async function getCurrentUser(options: { allowIncompleteBirthday?: boolea
     birthdayMonth: session.user.birthdayMonth,
     birthdayDay: session.user.birthdayDay,
     birthdayYear: session.user.birthdayYear,
-    effectiveAccess: getEffectiveAccess({ discordId, role, famqFamilies:staff.famqFamilies }),
+    effectiveAccess: getEffectiveAccess({ discordId, role, famqFamilies:staff.famqFamilies, accessSnapshot:session.user.accessSnapshot }),
     role,
     status: session.user.status,
     username: session.user.username,

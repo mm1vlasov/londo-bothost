@@ -191,7 +191,7 @@ export function handleDiscordSignInRequest(request: NextRequest): NextResponse {
     authorizeUrl.searchParams.set("state", state);
 
     const response = NextResponse.redirect(authorizeUrl);
-    response.cookies.set("londo_login_next", (["/apply", "/about"].includes(request.nextUrl.searchParams.get("next") ?? "") ? request.nextUrl.searchParams.get("next")! : ""), getCookieOptions(OAUTH_STATE_MAX_AGE_SECONDS));
+    response.cookies.set("londo_login_next", (["/apply", "/about", "/promotions/apply?kind=media", "/promotions/apply?kind=recruit"].includes(request.nextUrl.searchParams.get("next") ?? "") ? request.nextUrl.searchParams.get("next")! : ""), getCookieOptions(OAUTH_STATE_MAX_AGE_SECONDS));
     response.cookies.set(
       OAUTH_STATE_COOKIE,
       state,
@@ -300,7 +300,7 @@ export async function handleDiscordCallbackRequest(
 
     const current = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, include: { staffAccessGrants: { where: { revokedAt: null } }, staffAccessCredential: { select: { pinSetAt: true } } } });
     const requestedPath = request.cookies.get("londo_login_next")?.value;
-    const postLoginDestination = requestedPath === "/apply" || requestedPath === "/about" ? requestedPath : getEffectiveAccess(current) !== "FULL_ACCESS" && current.staffAccessGrants.length
+    const postLoginDestination = requestedPath === "/apply" || requestedPath === "/about" || requestedPath === "/promotions/apply?kind=media" || requestedPath === "/promotions/apply?kind=recruit" ? requestedPath : getEffectiveAccess(current) !== "FULL_ACCESS" && current.staffAccessGrants.length
       ? `/access/pin/${current.staffAccessCredential?.pinSetAt ? "verify" : "setup"}` : "/";
     const destination = current.birthdayMonth === null || current.birthdayDay === null || current.birthdayYear === null
       ? `/profile/birthday?next=${encodeURIComponent(postLoginDestination)}`

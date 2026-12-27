@@ -1004,3 +1004,36 @@ model DiscordApplicationCheck {
   @@index([applicationId, checkedAt])
   @@index([expiresAt])
 }
+
+model TeamApplication {
+  id String @id @default(cuid())
+  kind String
+  discordId String
+  name String
+  answers String[]
+  status String @default("NEW")
+  reviewer String?
+  reason String?
+  chat String?
+  voice String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events TeamEvent[]
+  @@index([kind,createdAt])
+  @@map("team_applications")
+}
+
+model TeamEvent {
+  id String @id @default(cuid())
+  applicationId String
+  application TeamApplication @relation(fields:[applicationId], references:[id])
+  status String
+  actor String
+  createdAt DateTime @default(now())
+  nextAttempt DateTime? @default(now())
+  sent Boolean @default(false)
+  dmFailed Boolean @default(false)
+  @@index([nextAttempt])
+  @@unique([applicationId,status])
+  @@map("team_events")
+}

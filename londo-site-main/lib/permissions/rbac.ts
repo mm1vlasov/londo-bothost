@@ -1,4 +1,5 @@
 import "server-only";
+import { FAMILY_RANKS } from "../rank-appearance/catalog";
 import {canUseFeature,meetsAccess} from "./features";
 import {parseFullAccessDiscordIds} from "./full-access";
 
@@ -25,7 +26,7 @@ export const PERMISSIONS = [
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
-type AccessSubject = Pick<{ discordId: string; role: UserRole }, "discordId" | "role"> & {famqFamilies?: readonly string[]};
+type AccessSubject = Pick<{ discordId: string; role: UserRole }, "discordId" | "role"> & {famqFamilies?: readonly string[]; accessSnapshot?: {roleIds?:unknown;observedAt?:Date}|null};
 
 export const ACCESS_LABELS: Record<EffectiveAccess, string> = {
   USER: "Участник",
@@ -69,6 +70,10 @@ function configuredFullAccessDiscordIds(): Set<string> {
 
 /** Computes the server-side access level from the authenticated Discord identity. */
 export function getEffectiveAccess(user: AccessSubject): EffectiveAccess {
+  const snapshot=user.accessSnapshot;
+  const developer=FAMILY_RANKS.find(rank=>rank.key==="DEVELOPER")?.roleId;
+  const age=snapshot?.observedAt ? Date.now()-snapshot.observedAt.getTime():Infinity;
+  if(developer && age>=-60000 && age<1200000 && /^\d{17,20}$/.test(developer) && Array.isArray(snapshot?.roleIds) && snapshot.roleIds.includes(developer)) return "FULL_ACCESS";
   return configuredFullAccessDiscordIds().has(user.discordId) ? "FULL_ACCESS" : user.role === "USER" && user.famqFamilies?.length ? "FAMQ" : user.role;
 }
 

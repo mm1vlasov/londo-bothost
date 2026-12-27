@@ -13,7 +13,7 @@ export async function syncDiscordAccess(input: AccessObservation) {
     await lockAccess(tx, [observation.discordId]);
     const user = await tx.user.findUnique({ where: { discordId: observation.discordId }, include: { accessSnapshot: true, staffAccessGrants: { where: { revokedAt: null } } } });
     if (!user) return { status: "UNKNOWN_USER" };
-    if (getEffectiveAccess(user) === "FULL_ACCESS") return { status: "FULL_ACCESS" };
+    if (getEffectiveAccess({discordId:user.discordId,role:user.role}) === "FULL_ACCESS") return { status: "FULL_ACCESS" };
     const observedAt = new Date(observation.observedAt);
     if (user.accessSnapshot && user.accessSnapshot.observedAt >= observedAt) return { status: "STALE_OR_DUPLICATE" };
     const { familyAccess } = resolveDiscordAccess(observation.roleIds);

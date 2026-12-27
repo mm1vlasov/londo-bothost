@@ -31,10 +31,17 @@ function SectionIcon({ name }: { name: "applications" | "roster" | "leave" | "pr
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export function FamilySpace({ applicationsHref, family, stats, user }: FamilySpaceProps) {
+import {reviewKinds} from "@/lib/team/access";
+export async function FamilySpace({ applicationsHref, family, stats, user }: FamilySpaceProps) {
+  const teams=await reviewKinds(user).catch(()=>[]);
+  const baseSections=[...sections,...teams.map(kind=>({
+    title:kind==="recruit"?"Заявки на рекрута":"Заявки на медиа",
+    description:kind==="recruit"?"Анкеты кандидатов и обзвоны":"Портфолио и заявки авторов",
+    href:"team?kind="+kind, icon:"applications" as const
+  }))];
   const visibleSections = canUseFeature(user.effectiveAccess, "recruitStatistics")
-    ? [...sections, { title: "Статистика рекрутов", description: "Вклад рекрутов, обработанные заявки и общий лидерборд.", category: "КОМАНДА", href: "recruit-statistics", icon: "statistics" as const }]
-    : sections;
+    ? [...baseSections, { title: "Статистика рекрутов", description: "Вклад рекрутов, обработанные заявки и общий лидерборд.", category: "КОМАНДА", href: "recruit-statistics", icon: "statistics" as const }]
+    : baseSections;
   return (
     <div className="londo-page min-h-screen" data-ui-page="family-space" data-family={family.toLowerCase()}>
       <Header user={user} />

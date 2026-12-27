@@ -30,6 +30,7 @@ import { resolveNicknameActor } from "./services/nicknameAudit.js";
 import { sendVoiceOperation } from "./services/voiceClient.js";
 import { VoiceTracker, voiceCandidates } from "./services/voiceTracker.js";
 import { TemporaryVoiceManager } from "./services/temporaryVoice.js";
+import { publishMedia, startTeamDelivery } from "./services/team.js";
 import { LeaderboardManager, setupLeaderboard } from "./services/leaderboard.js";
 import { checkWelcomeChannel, deliverMemberNotice, testWelcome } from "./services/welcome.js";
 import { ensureRoulettePanel } from "./services/roulettePanel.js";
@@ -155,6 +156,7 @@ async function start(): Promise<void> {
   let stopRoster: (() => void) | undefined;
   let stopping = false;
   let memberSyncScheduler: MemberSyncScheduler | null = null;
+  let stopTeamDelivery: (()=>void) | undefined;
   let leaderboardManager: LeaderboardManager | null = null;
   let twitchWatcher: TwitchStreamWatcher | null = null;
   let promotions: PromotionsManager | null = null;
@@ -174,6 +176,7 @@ async function start(): Promise<void> {
     if (voiceCheckpoint) clearInterval(voiceCheckpoint);
     memberSyncScheduler?.dispose();
     accessUpdates?.stop();
+    stopTeamDelivery?.();
     leaderboardManager?.stop();
     twitchWatcher?.stop();
     birthdayManager?.stop();
@@ -280,6 +283,8 @@ async function start(): Promise<void> {
       const guild = await getConfiguredGuild(readyClient, config);
       if (stopping) return;
       noticeGuild = guild;
+      if (siteLogConfig) stopTeamDelivery=startTeamDelivery(siteLogConfig);
+      void publishMedia(guild).catch(()=>logError("[TEAM] Check MEDIA_PANEL_CHANNEL_ID, PUBLIC_SITE_URL and channel permissions."));
       journal?.startNotices();
       if (leaderboardConfig?.channelId && siteLogConfig) {
         leaderboardManager = new LeaderboardManager(guild, leaderboardConfig, siteLogConfig);
