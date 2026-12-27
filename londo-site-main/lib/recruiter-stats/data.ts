@@ -1,3 +1,4 @@
+import { recruitersOnly } from "./roles";
 import { applicationIdentity } from "@/lib/applications/answers";
 import { prisma } from "@/lib/db/prisma";
 
@@ -22,11 +23,14 @@ export async function getRecruiterStats(): Promise<RecruiterStat[]> {
 
   const userIds = applications.map((item) => item.reviewedByUserId).filter((id): id is string => Boolean(id));
   const discordIds = [...promotions.map((item) => item.reviewedByDiscordId), ...vacations.map((item) => item.reviewedByDiscordId)].filter((id): id is string => Boolean(id));
-  const users = await prisma.user.findMany({
+  const reviewers = await prisma.user.findMany({
     where: { OR: [{ id: { in: userIds } }, { discordId: { in: discordIds } }] },
     select: { id: true, discordId: true, avatar: true,
+      accessSnapshot: { select: { roleIds: true, observedAt: true } },
       profileCustomization: { select: { customGameNickname: true, showGameNickname: true } } },
   });
+  const users = await recruitersOnly(reviewers);
+  if (!users.length) return [];
   const ids = users.map(user => user.discordId);
   const [identities, accepted] = await Promise.all([
     prisma.discordIdentity.findMany({

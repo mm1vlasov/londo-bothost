@@ -18,7 +18,7 @@ export default async function RecruitStatisticsPage() {
       <header className="londo-admin-heading">
         <p className="londo-admin-eyebrow">Панель администратора · Команда</p>
         <h1 className="londo-admin-title">Статистика рекрутов</h1>
-        <p className="londo-admin-description">Сколько заявок обработал каждый рекрутер и какие направления он закрывает.</p>
+        <p className="londo-admin-description">В рейтинге учитываются решения участников с ролью Recruit или Chief Recruit.</p>
       </header>
 
       <section className="grid gap-3 sm:grid-cols-3">
