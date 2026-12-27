@@ -8,7 +8,7 @@ import { promotionsManager, type PromotionsManager } from "./services/promotions
 import { Events, MessageFlags, PermissionFlagsBits, type Client, type Guild, type GuildMember, type PartialGuildMember } from "discord.js";
 import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
-import { loadApplicationConfig, loadBirthdayConfig, loadDiscordConfig, loadGuideConfig, loadInternalApiSecret, loadLeaderboardConfig, loadTemporaryVoiceConfig, loadTwitchAnnouncementConfig, loadTwitchConfig, loadVoiceConfig, loadWelcomeConfig, optionalFeature } from "./config/discord.js";
+import { loadApplicationConfig, loadBirthdayConfig, loadDiscordConfig, loadGuideConfig, loadInternalApiSecret, loadLeaderboardConfig, loadLeaveConfig, loadTemporaryVoiceConfig, loadTwitchAnnouncementConfig, loadTwitchConfig, loadVoiceConfig, loadWelcomeConfig, optionalFeature } from "./config/discord.js";
 import { loadSiteLogConfig } from "./config/siteLogs.js";
 import { createDiscordClient } from "./discord.js";
 import { FamilyRoleNotFoundError, getConfiguredGuild, GuildNotFoundError } from "./services/guild.js";
@@ -124,6 +124,7 @@ async function start(): Promise<void> {
   const voiceConfig = optionalFeature("VOICE", loadVoiceConfig);
   const leaderboardConfig = optionalFeature("LEADERBOARD", loadLeaderboardConfig);
   const welcomeConfig = optionalFeature("WELCOME", loadWelcomeConfig) ?? { channelId: null, applicationChannelId: null };
+  const leaveConfig = loadLeaveConfig(welcomeConfig);
   const guideConfig = optionalFeature("GUIDE", loadGuideConfig);
   let twitchConfig = null;
   let twitchAnnouncementConfig = null;
@@ -135,7 +136,7 @@ async function start(): Promise<void> {
   const accessUpdates = siteLogConfig ? new GatewayAccessSync(items => sendAccessObservations(siteLogConfig, items)) : null;
   const deliveries = {
     site: siteLogConfig ? (events: Parameters<typeof sendLogBatch>[1]) => sendLogBatch(siteLogConfig, events) : undefined,
-    notice: welcomeConfig.channelId ? (notice: Parameters<typeof deliverMemberNotice>[1], previousAttempt: number | null, beforeSend: () => void) => {
+    notice: (welcomeConfig.channelId || leaveConfig.channelId) ? (notice: Parameters<typeof deliverMemberNotice>[1], previousAttempt: number | null, beforeSend: () => void) => {
       if (!noticeGuild) throw new Error("Guild not ready.");
       return deliverMemberNotice(noticeGuild, notice, previousAttempt, beforeSend);
     } : undefined,
@@ -242,7 +243,7 @@ async function start(): Promise<void> {
     const now = Date.now();
     accessUpdates?.add({ discordId: member.id, roleIds: [], observedAt: new Date(now).toISOString(), trigger: "ROLE_UPDATE" });
     if (journal) {
-      const { event, notice } = membershipEvent("leave", member, welcomeConfig, now);
+      const { event, notice } = membershipEvent("leave", member, leaveConfig, now);
       journal.record(event, notice);
     }
   });

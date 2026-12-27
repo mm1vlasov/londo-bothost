@@ -132,6 +132,11 @@ export function loadWelcomeConfig(): WelcomeConfig {
   return { applicationChannelId: applicationDestination("APPLICATION_CHANNEL_ID"), channelId: optionalDiscordId("WELCOME_CHANNEL_ID") };
 }
 
+export function loadLeaveConfig(welcome: WelcomeConfig): WelcomeConfig {
+  const channelId = optionalFeature("LEAVE", () => optionalDiscordId("LEAVE_DISCORD_IDCHANNEL"));
+  return { channelId: channelId ?? welcome.channelId, applicationChannelId: null };
+}
+
 export function loadGuideConfig(): GuideConfig {
   return {
     applicationChannelId: applicationDestination("APPLICATION_CHANNEL_ID"),
@@ -139,7 +144,7 @@ export function loadGuideConfig(): GuideConfig {
     channels: { guestChat: optionalDiscordId("GUEST_CHAT_CHANNEL_ID"), navigation: optionalDiscordId("NAVIGATION_CHANNEL_ID"), news: optionalDiscordId("NEWS_CHANNEL_ID"), videos: optionalDiscordId("VIDEOS_CHANNEL_ID"), voiceGuest: optionalDiscordId("VOICE_GUEST_CHANNEL_ID") },
     messageId: optionalDiscordId("GUIDE_MESSAGE_ID"),
     ownerName: process.env.GUIDE_OWNER_NAME?.trim() || null,
-    urls: { application: optionalHttpUrl("GUIDE_APPLICATION_URL"), law: optionalHttpUrl("GUIDE_LAW_URL"), registration: optionalHttpUrl("GUIDE_REGISTRATION_URL"), telegram: optionalHttpUrl("GUIDE_TELEGRAM_URL") },
+    urls: { registration: optionalHttpUrl("GUIDE_REGISTRATION_URL"), telegram: optionalHttpUrl("GUIDE_TELEGRAM_URL") },
   };
 }
 

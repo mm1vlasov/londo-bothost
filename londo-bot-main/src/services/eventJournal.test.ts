@@ -7,6 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Collection, type Guild, type GuildMember, type VoiceState } from "discord.js";
 import { DiscordEventJournal } from "./eventJournal.js";
+import { loadLeaveConfig } from "../config/discord.js";
 import { sendLogBatch } from "./siteLogs.js";
 import { membershipEvent, voiceChannelEvent } from "./gatewayLogs.js";
 import { deliverMemberNotice } from "./welcome.js";
@@ -180,4 +181,26 @@ test("access uses the last of several same-millisecond changes while the precedi
     assert.deepEqual(sent[1].roleIds, []);
     assert.ok(sent[1].observedAt > sent[0].observedAt);
   } finally { finish(); scheduler.stop(); }
+});
+
+test("leave notices use a separate channel even without welcomes and ignore bots", (t) => {
+  const previous = process.env.LEAVE_DISCORD_IDCHANNEL;
+  t.after(() => {
+    if (previous === undefined) delete process.env.LEAVE_DISCORD_IDCHANNEL;
+    else process.env.LEAVE_DISCORD_IDCHANNEL = previous;
+  });
+  const user = member(42);
+  const noWelcome = { ...config, channelId: null };
+  process.env.LEAVE_DISCORD_IDCHANNEL = "1585680048227356672";
+  for (const welcome of [config, noWelcome]) {
+    const leave = loadLeaveConfig(welcome);
+    assert.equal(membershipEvent("leave", user, leave).notice?.channelId, "1585680048227356672");
+    assert.equal(membershipEvent("join", user, welcome).notice?.channelId, welcome.channelId ?? undefined);
+  }
+  const bot = member(43);
+  Object.assign(bot.user, { bot: true });
+  assert.equal(membershipEvent("leave", bot, loadLeaveConfig(config)).notice, undefined);
+  delete process.env.LEAVE_DISCORD_IDCHANNEL;
+  assert.equal(loadLeaveConfig(config).channelId, config.channelId);
+  assert.equal(loadLeaveConfig(noWelcome).channelId, null);
 });

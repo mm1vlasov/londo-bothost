@@ -49,7 +49,7 @@ export type GuideConfig = {
   channels: { guestChat: string | null; navigation: string | null; news: string | null; videos: string | null; voiceGuest: string | null };
   messageId: string | null;
   ownerName: string | null;
-  urls: { application: string | null; law: string | null; registration: string | null; telegram: string | null };
+  urls: { registration: string | null; telegram: string | null };
 };
 
 export type TwitchConfig = {

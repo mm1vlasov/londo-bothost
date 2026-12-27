@@ -7,7 +7,7 @@ const config = {
   applicationChannelId: "111111111111111111", channelId: "222222222222222222",
   channels: { guestChat: null, navigation: "333333333333333333", news: null, videos: null, voiceGuest: null },
   messageId: null, ownerName: "SENTICEE",
-  urls: { application: "https://example.test/apply", law: "https://example.test/law", registration: "https://example.test/register", telegram: "https://example.test/telegram" },
+  urls: { registration: "https://example.test/register", telegram: "https://example.test/telegram" },
 };
 
 function interaction(admin: boolean, channel: unknown, replies: Array<{ content: string }>): ChatInputCommandInteraction {
@@ -44,13 +44,14 @@ test("guide panel is one Components V2 container with sections, accessories, med
   assert.equal(components.filter((component) => component.type === ComponentType.Separator).length, 2);
   assert.match(JSON.stringify(components), /<#333333333333333333>/);
   assert.match(JSON.stringify(components), /<#111111111111111111>/);
-  assert.equal(usefulSections.length, 4);
+  assert.equal(usefulSections.length, 3);
   assert.match(JSON.stringify(usefulSections[0]), /Подать заявку/);
   assert.match(JSON.stringify(usefulSections[1]), /Регистрация/);
-  assert.match(JSON.stringify(usefulSections[2]), /Памятка/);
-  assert.match(JSON.stringify(usefulSections[3]), /Telegram/);
-  assert.match(JSON.stringify(usefulSections[3]), /https:\/\/t\.me\/londofam/);
-  assert.doesNotMatch(JSON.stringify(usefulSections[3]), /SENTICEE/);
+  assert.doesNotMatch(JSON.stringify(components), /Памятка|законодательной базе/i);
+  assert.ok(JSON.stringify(usefulSections[0]).includes("https://testlondo.bothost.tech/"));
+  assert.match(JSON.stringify(usefulSections[2]), /Telegram/);
+  assert.match(JSON.stringify(usefulSections[2]), /https:\/\/t\.me\/londofam/);
+  assert.doesNotMatch(JSON.stringify(usefulSections[2]), /SENTICEE/);
   assert.equal(components.filter((component) => component.type === ComponentType.MediaGallery).length, 1);
   assert.match(JSON.stringify(components), /londo-promo\.png/);
   assert.match(JSON.stringify(components), /-# LONDO BOT/);
@@ -63,7 +64,7 @@ test("guide keeps the family Telegram link while omitting other optional links a
     ...config,
     applicationChannelId: null,
     channels: { guestChat: null, navigation: null, news: null, videos: null, voiceGuest: null },
-    urls: { application: null, law: null, registration: null, telegram: null },
+    urls: { registration: null, telegram: null },
   }, { logo: false, promo: false });
   const container = componentsJson(panel);
 

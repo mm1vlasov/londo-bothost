@@ -110,9 +110,8 @@ export function createGuidePanel(config: GuideConfig, assets: GuideAssets = avai
     .addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small))
     .addTextDisplayComponents(new TextDisplayBuilder().setContent("## Полезные ссылки"));
 
-  addUsefulLink(container, "👋 Ждём тебя в нашей дружной фаме **LONDO**", "Подать заявку", config.urls.application);
+  addUsefulLink(container, "👋 Ждём тебя в нашей дружной фаме **LONDO**", "Подать заявку", "https://testlondo.bothost.tech/");
   addUsefulLink(container, "〽️ Ссылка на регистрацию **/PROMO LONDO**", "Регистрация", config.urls.registration);
-  addUsefulLink(container, "📘 Наша памятка по законодательной базе", "Памятка", config.urls.law);
   addUsefulLink(container, "✈️ Telegram-канал семьи LONDO", "Открыть Telegram", "https://t.me/londofam");
 
   if (assets.promo) {

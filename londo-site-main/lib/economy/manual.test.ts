@@ -19,3 +19,39 @@ test("debit above balance and concurrent debits cannot make balance negative",as
 test("duplicate requests create only one ledger/audit entry; changed payload is rejected",async()=>{const f=fixture();const [a,b]=await Promise.all([adjustCoins(actor,"GRANT",body,f.db),adjustCoins(actor,"GRANT",body,f.db)]);assert.equal(a.transaction.id,b.transaction.id);assert.equal(f.state.ledger.length,1);assert.equal(f.state.audits.length,1);await assert.rejects(adjustCoins(actor,"DEBIT",body,f.db),{code:"IDEMPOTENCY_CONFLICT"});});
 test("overflow and audit failure roll back all balance changes",async()=>{const f=fixture("9999999999999999.9999");await assert.rejects(adjustCoins(actor,"GRANT",body,f.db),{code:"BALANCE_LIMIT"});assert.equal(f.state.ledger.length,0);const g=fixture("100",true);await assert.rejects(adjustCoins(actor,"GRANT",body,g.db));assert.equal(g.state.balance.toString(),"100");assert.equal(g.state.ledger.length,0);});
 test("history filters validate real dates, target, type and pagination",()=>{assert.equal(parseHistory(new URLSearchParams({date:"2026-09-07",operation:"GRANT",target:body.targetDiscordId})).page,1);for(const query of ["date=2026-02-31","operation=VOICE","target=abc","page=-1"])assert.throws(()=>parseHistory(new URLSearchParams(query)));});
+
+test("a self-grant of 10000 ranks first without voice time only for active members", async (t) => {
+  const { GET } = await import("../../app/api/internal/leaderboard/route");
+  const { NextRequest } = await import("next/server");
+  const previous = process.env.LONDO_BOT_TO_SITE_SECRET;
+  process.env.LONDO_BOT_TO_SITE_SECRET = "leaderboard-test";
+  t.after(() => {
+    if (previous === undefined) delete process.env.LONDO_BOT_TO_SITE_SECRET;
+    else process.env.LONDO_BOT_TO_SITE_SECRET = previous;
+  });
+  const f = fixture("0");
+  await adjustCoins(actor, "GRANT", { ...body, targetDiscordId: actor.discordId, amount: "10000" }, f.db);
+  const profiles = [
+    { discordUserId: body.targetDiscordId, balance: new Prisma.Decimal(9999), totalVoiceSeconds: BigInt(100) },
+    { discordUserId: actor.discordId, balance: f.state.balance, totalVoiceSeconds: BigInt(0) },
+  ];
+  let active = true;
+  const members = prisma.familyMembership.findMany;
+  const voices = prisma.voiceProfile.findMany;
+  t.after(() => {
+    prisma.familyMembership.findMany = members;
+    prisma.voiceProfile.findMany = voices;
+  });
+  prisma.familyMembership.findMany = (async ({ where }: { where: { active: boolean } }) => {
+    assert.equal(where.active, true);
+    return active ? profiles : profiles.slice(0, 1);
+  }) as unknown as typeof members;
+  prisma.voiceProfile.findMany = (async ({ where }: { where: { discordUserId: { in: string[] } } }) =>
+    profiles.filter(row => where.discordUserId.in.includes(row.discordUserId))) as unknown as typeof voices;
+  const board = async () => (await GET(new NextRequest("http://localhost/api/internal/leaderboard", {
+    headers: { "x-londo-bot-secret": "leaderboard-test" },
+  }))).json();
+  assert.deepEqual((await board()).coins[0], { discordUserId: actor.discordId, balance: "10000", totalVoiceSeconds: "0" });
+  active = false;
+  assert.equal((await board()).coins.length, 1);
+});

@@ -902,12 +902,13 @@ body:has(.roulette-page) { min-width:0; }
 .ld-about-pillar h3 { margin: 0; color: #eeeae3; font-size: 17px; font-weight: 600; letter-spacing: -.025em; }
 .ld-about-pillar p { max-width: 65ch; margin: 7px 0 0; color: var(--muted); font-size: var(--kit-caption); line-height: 1.7; }
 .ld-about-ownerGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 641px) and (max-width: 960px) { .ld-about-ownerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ld-about-ownerCard { position: relative; min-height: 190px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--kit-card); background: linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 55%),rgba(10,11,15,.7); padding: 23px; }
 .ld-about-ownerIndex { color: var(--accent-soft); font-size: var(--kit-caption); letter-spacing: .14em; }
 .ld-about-discordHandle { display: block; margin-top: 20px; color: #aaa7a0; font-size: var(--kit-caption); letter-spacing: .025em; }
 .ld-about-ownerCard h3 { margin: 3px 0 0; color: var(--foreground); font-size: 23px; font-weight: 650; letter-spacing: -.035em; }
 .ld-about-ownerCard p { margin: 5px 0 0; color: var(--muted); font-size: var(--kit-caption); }
-.ld-about-socialLinks { position: absolute; right: 20px; bottom: 20px; display: flex; gap: 8px; }
+.ld-about-socialLinks { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
 .ld-about-socialLinks a { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--kit-stroke); border-radius: var(--kit-control); color: #d8d3ca; transition: color 180ms ease,border-color 180ms ease,background 180ms ease,transform 180ms ease; }
 .ld-about-socialLinks a:hover { transform: translateY(-2px); border-color: rgba(230,183,122,.5); background: rgba(230,183,122,.1); color: var(--accent-soft); }
 .ld-about-socialLinks svg { width: 18px; height: 18px; }
@@ -941,7 +942,6 @@ body:has(.roulette-page) { min-width:0; }
   .ld-about-ownerCard { min-height: 164px; padding: 19px; }
   .ld-about-discordHandle { margin-top: 16px; }
   .ld-about-ownerCard h3 { font-size: 21px; }
-  .ld-about-socialLinks { right: 17px; bottom: 17px; }
   .ld-about-joinSteps { gap: 16px; }
   .ld-about-joinSteps article { min-height: 164px; padding: 19px; }
   .ld-about-joinSteps h3 { margin-top: 12px; }
